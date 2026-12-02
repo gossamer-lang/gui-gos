@@ -25,7 +25,7 @@ impl Default for Size {
 
 impl Size {
     pub fn new(width: i64, height: i64) -> Size {
-        Size { width: width, height: height }
+        Size { width, height }
     }
 
     pub fn zero() -> Size {
@@ -61,7 +61,7 @@ impl Default for Point {
 
 impl Point {
     pub fn new(x: i64, y: i64) -> Point {
-        Point { x: x, y: y }
+        Point { x, y }
     }
 }
 
@@ -95,7 +95,7 @@ impl Insets {
     }
 
     pub fn new(left: i64, top: i64, right: i64, bottom: i64) -> Insets {
-        Insets { left: left, top: top, right: right, bottom: bottom }
+        Insets { left, top, right, bottom }
     }
 
     pub fn horizontal(&self) -> i64 {
@@ -134,7 +134,7 @@ impl Default for Rect {
 
 impl Rect {
     pub fn new(x: i64, y: i64, width: i64, height: i64) -> Rect {
-        Rect { x: x, y: y, width: width, height: height }
+        Rect { x, y, width, height }
     }
 
     pub fn from_size(size: Size) -> Rect {
@@ -243,7 +243,7 @@ impl Default for Constraints {
 
 impl Constraints {
     pub fn new(min_width: i64, max_width: i64, min_height: i64, max_height: i64) -> Constraints {
-        Constraints { min_width: min_width, max_width: max_width, min_height: min_height, max_height: max_height }
+        Constraints { min_width, max_width, min_height, max_height }
     }
 
     /// Exactly `size`.

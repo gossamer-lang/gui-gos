@@ -5,14 +5,15 @@
 // invalid text is marked and never committed, and the value commits on
 // Enter, on a step, or when focus leaves.
 
-use std::math::floor
-use windowing::Key
-
-use crate::accessibility::{AccessNode, Role}
-use crate::editing::EditState
-use crate::geometry::Size
-use crate::style::Theme
-use crate::widgets::state::StateStore
+use {
+    std::math::floor
+    windowing::Key
+    crate::accessibility::{AccessNode, Role}
+    crate::editing::EditState
+    crate::geometry::Size
+    crate::style::Theme
+    crate::widgets::state::StateStore
+}
 
 /// A spin box: a number field with step buttons.
 #[derive(PartialEq)]

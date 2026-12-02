@@ -11,9 +11,7 @@
 // every command first (`Event::Command`), so text fields implement
 // edit.copy and friends without the application's help.
 
-use windowing::{Key, Mods}
-
-use crate::input::{produces_text, Shortcut}
+use {windowing::{Key, Mods}, crate::input::{produces_text, Shortcut}}
 
 /// One command.
 #[derive(PartialEq)]
@@ -35,7 +33,7 @@ pub struct Command {
 
 impl Command {
     pub fn new(id: String, label: String) -> Command {
-        Command { id: id, label: label, shortcuts: #[], enabled: true, checked: -1, visible: true, scope: String::new(), category: String::new(), description: String::new(), repeats: false }
+        Command { id, label, shortcuts: #[], enabled: true, checked: -1, visible: true, scope: String::new(), category: String::new(), description: String::new(), repeats: false }
     }
 
     /// This command with a shortcut parsed from text (`Primary+S`).
@@ -150,7 +148,7 @@ pub fn standard_commands() -> Vec<Command> {
 
 impl CommandTable {
     pub fn new(commands: Vec<Command>) -> CommandTable {
-        CommandTable { commands: commands, pressed: #[], chord_deadline: 0 }
+        CommandTable { commands, pressed: #[], chord_deadline: 0 }
     }
 
     /// The command `id`, if registered.

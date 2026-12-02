@@ -1,13 +1,15 @@
 // Navigation uses the standard selection controller, so arrow/typeahead keys,
 // disabled entries and native accessibility share the control's stable keys.
-use crate::accessibility::Role
-use crate::widgets::{buttons, Widget, Tone}
-use crate::widgets::collections::{Collection, Row}
+use {
+    crate::accessibility::Role
+    crate::widgets::{buttons, Widget, Tone}
+    crate::widgets::collections::{Collection, Row}
+}
 
 #[derive(PartialEq)]
 pub struct Destination { pub key: String, pub label: String, pub icon: Option<crate::render::icons::Icon>, pub disabled: bool }
 impl Destination {
-    pub fn new(key: String, label: String) -> Destination { Destination { key: key, label: label, icon: None, disabled: false } }
+    pub fn new(key: String, label: String) -> Destination { Destination { key, label, icon: None, disabled: false } }
 }
 /// Sidebar selection reports UiMsg::Selected(id, destination key).
 pub fn sidebar(id: String, destinations: Vec<Destination>, selected: String) -> Widget {

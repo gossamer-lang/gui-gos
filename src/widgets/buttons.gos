@@ -6,15 +6,17 @@
 // the next view shows it.
 
 
-use crate::accessibility::{AccessNode, Role}
-use crate::geometry::Size
-use crate::render::icons::Icon
-use crate::style::{Theme, TextRole}
-use crate::style::color::Color
-use crate::widgets::cx::{CheckState, Node}
-use crate::widgets::menus::MenuItem
-use crate::localization
-use crate::widgets::state::StateStore
+use {
+    crate::accessibility::{AccessNode, Role}
+    crate::geometry::Size
+    crate::render::icons::Icon
+    crate::style::{Theme, TextRole}
+    crate::style::color::Color
+    crate::widgets::cx::{CheckState, Node}
+    crate::widgets::menus::MenuItem
+    crate::localization
+    crate::widgets::state::StateStore
+}
 
 /// A button's visual weight.
 #[derive(PartialEq, Eq)]
@@ -58,7 +60,7 @@ pub struct Button {
 
 impl Button {
     pub fn new(id: String, label: String, kind: ButtonKind) -> Button {
-        Button { id: id, label: label, icon: None, kind: kind, command: String::new(), toggled: -1, is_default: false, menu_arrow: false, menu: #[], split: false, expander: false, swatch: None, accelerator: -1 }
+        Button { id, label, icon: None, kind, command: String::new(), toggled: -1, is_default: false, menu_arrow: false, menu: #[], split: false, expander: false, swatch: None, accelerator: -1 }
     }
 }
 
@@ -137,7 +139,7 @@ pub struct Check {
 
 impl Check {
     pub fn checkbox(id: String, label: String, state: CheckState) -> Check {
-        Check { id: id, label: label, state: state, tristate: false, cycle_mixed: false, kind: CheckKind::Box }
+        Check { id, label, state, tristate: false, cycle_mixed: false, kind: CheckKind::Box }
     }
 }
 

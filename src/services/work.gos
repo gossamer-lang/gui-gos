@@ -57,6 +57,6 @@ pub enum Outcome {
 
 impl Work {
     pub fn new(owner: String, request: i64, revision: i64, operation: Operation) -> Work {
-        Work { owner: owner, request: request, revision: revision, timeout_ms: 30_000, operation: operation }
+        Work { owner, request, revision, timeout_ms: 30_000, operation }
     }
 }

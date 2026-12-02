@@ -5,10 +5,12 @@
 // that leaves the tree for a frame and comes back is a new widget, so
 // late results addressed to the old generation are discarded.
 
-use crate::editing::EditState
-use crate::widgets::collections::CollectionState
-use crate::widgets::completion::ChoiceState
-use crate::widgets::menus::MenuState
+use {
+    crate::editing::EditState
+    crate::widgets::collections::CollectionState
+    crate::widgets::completion::ChoiceState
+    crate::widgets::menus::MenuState
+}
 
 /// A widget's identity: its id and the generation it was created in.
 #[derive(PartialEq, Eq)]
@@ -94,7 +96,7 @@ pub struct StateStore {
 
 impl StateStore {
     pub fn new() -> StateStore {
-        StateStore { entries: Map::new(), metadata: Map::new(), generations: Map::new(), seen: #{}, next_generation: 1 }
+        StateStore { entries: {}, metadata: {}, generations: {}, seen: #{}, next_generation: 1 }
     }
 
     pub fn get(&self, id: String) -> Option<WState> {
@@ -232,7 +234,7 @@ impl StateStore {
     }
 
     pub fn fields(&self, id: String) -> Map<String, String> {
-        self.metadata.get(id).unwrap_or(Map::new())
+        self.metadata.get(id).unwrap_or({})
     }
 
     /// One free-form field of `id`, or `default`.

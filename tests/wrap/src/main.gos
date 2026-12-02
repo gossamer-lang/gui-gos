@@ -1,7 +1,9 @@
-use std::errors
-use gui::{UiMsg, Widget}
-use gui::widgets::completion::CompletionItem
-use windowing::{Key, Mods}
+use {
+    std::errors
+    gui::{UiMsg, Widget}
+    gui::widgets::completion::CompletionItem
+    windowing::{Key, Mods}
+}
 
 #[derive(Default, PartialEq)]
 struct Model {

@@ -15,18 +15,19 @@
 //   may only request changes through the `EventCx`.
 // - `semantics` describes the widget for assistive technology.
 
-use windowing
-
-use crate::accessibility::{AccessNode, Role}
-use crate::geometry::{Constraints, Insets, Size, UNBOUNDED}
-use crate::render::display::DrawOp
-use crate::style::{Theme, TextRole}
-use crate::style::color::Color
-use crate::text::layout::TextAlign
-use crate::widgets::completion::CompletionItem
-use crate::widgets::cx::{CheckState, PopupRequest, UiMsg}
-use crate::widgets::state::StateStore
-use crate::widgets::{buttons, choices, collections, colorpicker, containers, display, feedback, menus, numeric, tabs, temporal, textinput}
+use {
+    windowing
+    crate::accessibility::{AccessNode, Role}
+    crate::geometry::{Constraints, Insets, Size, UNBOUNDED}
+    crate::render::display::DrawOp
+    crate::style::{Theme, TextRole}
+    crate::style::color::Color
+    crate::text::layout::TextAlign
+    crate::widgets::completion::CompletionItem
+    crate::widgets::cx::{CheckState, PopupRequest, UiMsg}
+    crate::widgets::state::StateStore
+    crate::widgets::{buttons, choices, collections, colorpicker, containers, display, feedback, menus, numeric, tabs, temporal, textinput}
+}
 
 /// A main-axis direction.
 #[derive(PartialEq, Eq)]
@@ -250,10 +251,10 @@ impl Custom {
     /// events into messages with `input`.
     pub fn new(id: String, role: Role, label: String, measure: Fn(Constraints, Theme) -> Size, draw: Fn(Size, Theme) -> Vec<DrawOp>, input: Fn(CustomInput) -> Vec<UiMsg>) -> Custom {
         Custom {
-            id: id
+            id
             focusable: false
-            role: role
-            label: label
+            role
+            label
             measure: crate::app::host::measure(measure)
             draw: crate::app::host::draw(draw)
             input: crate::app::host::custom_input(input)
@@ -407,7 +408,7 @@ impl Widget {
 
     /// Fixed empty space of `units` on both axes.
     pub fn spacer(units: i64) -> Widget {
-        Widget::Spacer(display::Spacer { units: units, flexible: false })
+        Widget::Spacer(display::Spacer { units, flexible: false })
     }
 
     /// Space that takes the free room in a flex container.
@@ -426,12 +427,12 @@ impl Widget {
 
     /// An RGBA image with alternative text (empty `alt` marks it decorative).
     pub fn image(rgba: Vec<u8>, width: i64, height: i64, alt: String) -> Widget {
-        Widget::Image(display::Image { rgba: rgba, width: width, height: height, alt: alt, fit: display::Fit::Contain, error: String::new() })
+        Widget::Image(display::Image { rgba, width, height, alt, fit: display::Fit::Contain, error: String::new() })
     }
 
     /// A named vector icon from the built-in set, `units` square.
     pub fn icon(icon: crate::render::icons::Icon, units: i64) -> Widget {
-        Widget::Icon(display::Icon { icon: icon, units: units, tone: Tone::Normal, label: String::new() })
+        Widget::Icon(display::Icon { icon, units, tone: Tone::Normal, label: String::new() })
     }
 
     /// A button that opens `items` as a menu below itself (on press, Enter,
@@ -455,7 +456,7 @@ impl Widget {
     /// A small pill showing a count or status word. `label` is what
     /// assistive technology reads ("3 unread"); empty reads `text`.
     pub fn badge(text: String, tone: Tone, label: String) -> Widget {
-        Widget::Badge(display::Badge { text: text, tone: tone, label: label })
+        Widget::Badge(display::Badge { text, tone, label })
     }
 
     // ---- containers ----
@@ -481,7 +482,7 @@ impl Widget {
     /// Children in `columns` columns, row-major. Column widths follow the
     /// widest cell; `stretch_last` gives the last column the free width.
     pub fn grid(children: Vec<Widget>, columns: i64, gap: i64) -> Widget {
-        Widget::Grid(containers::Grid { children: children, columns: columns, column_gap: gap, row_gap: gap, stretch_last: false })
+        Widget::Grid(containers::Grid { children, columns, column_gap: gap, row_gap: gap, stretch_last: false })
     }
 
     /// Label/field pairs: labels end-aligned in the first column, fields
@@ -499,39 +500,39 @@ impl Widget {
 
     /// Children painted over each other, first at the bottom.
     pub fn stack(layers: Vec<Widget>) -> Widget {
-        Widget::Stack(containers::Stack { layers: layers })
+        Widget::Stack(containers::Stack { layers })
     }
 
     /// Children that wrap onto new lines when the width runs out.
     pub fn flow(children: Vec<Widget>, spacing: i64) -> Widget {
-        Widget::Flow(containers::Flow { children: children, spacing: spacing, line_spacing: spacing })
+        Widget::Flow(containers::Flow { children, spacing, line_spacing: spacing })
     }
 
     /// A vertically scrolling viewport over `child`.
     pub fn scroll(id: String, child: Widget) -> Widget {
-        Widget::Scroll(containers::Scroll { id: id, child: child, horizontal: false, vertical: true, fits_content: false })
+        Widget::Scroll(containers::Scroll { id, child, horizontal: false, vertical: true, fits_content: false })
     }
 
     /// A vertical scroll as tall as its content, up to the height offered;
     /// inside a flex it takes no more of its share than the content needs.
     pub fn scroll_to_fit(id: String, child: Widget) -> Widget {
-        Widget::Scroll(containers::Scroll { id: id, child: child, horizontal: false, vertical: true, fits_content: true })
+        Widget::Scroll(containers::Scroll { id, child, horizontal: false, vertical: true, fits_content: true })
     }
 
     /// A horizontally scrolling strip over `child`, as tall as its content.
     pub fn scroll_horizontal(id: String, child: Widget) -> Widget {
-        Widget::Scroll(containers::Scroll { id: id, child: child, horizontal: true, vertical: false, fits_content: false })
+        Widget::Scroll(containers::Scroll { id, child, horizontal: true, vertical: false, fits_content: false })
     }
 
     /// A viewport scrolling on both axes.
     pub fn scroll_both(id: String, child: Widget) -> Widget {
-        Widget::Scroll(containers::Scroll { id: id, child: child, horizontal: true, vertical: true, fits_content: false })
+        Widget::Scroll(containers::Scroll { id, child, horizontal: true, vertical: true, fits_content: false })
     }
 
     /// Two panes with a draggable divider; `ratio` (0..1) is the first
     /// pane's share and `Split(id, ratio)` reports drags.
     pub fn split(id: String, first: Widget, second: Widget, axis: Axis, ratio: f64) -> Widget {
-        Widget::Split(containers::Split { id: id, first: first, second: second, axis: axis, ratio: ratio, min_first: 80, min_second: 80 })
+        Widget::Split(containers::Split { id, first, second, axis, ratio, min_first: 80, min_second: 80 })
     }
 
     /// A raised card: surface background, border, radius, padding.
@@ -540,7 +541,7 @@ impl Widget {
         m.padding = Insets::all(16)
         m.background = Some(Tone::Surface)
         m.border = true
-        Widget::Decorated(containers::DecoratedBox { child: child, mods: m })
+        Widget::Decorated(containers::DecoratedBox { child, mods: m })
     }
 
     /// A titled group box.
@@ -630,12 +631,12 @@ impl Widget {
     /// Mutually exclusive options; arrow keys move the choice and
     /// `Choose(id, key)` reports it.
     pub fn radio_group(id: String, options: Vec<(String, String)>, selected: String, horizontal: bool) -> Widget {
-        Widget::RadioGroup(buttons::RadioGroup { id: id, options: options, selected: selected, horizontal: horizontal, disabled_keys: #[] })
+        Widget::RadioGroup(buttons::RadioGroup { id, options, selected, horizontal, disabled_keys: #[] })
     }
 
     /// A row of exclusive buttons; emits `Choose(id, key)`.
     pub fn segmented(id: String, options: Vec<(String, String)>, selected: String) -> Widget {
-        Widget::Segmented(buttons::Segmented { id: id, options: options, selected: selected })
+        Widget::Segmented(buttons::Segmented { id, options, selected })
     }
 
     // ---- text ----
@@ -673,34 +674,34 @@ impl Widget {
 
     /// A number field with step buttons; reports `Value(id, v)`.
     pub fn spin_box(id: String, value: f64, min: f64, max: f64, step: f64, decimals: i64) -> Widget {
-        Widget::Numeric(numeric::Numeric::Spin(numeric::SpinBox { id: id, value: value, min: min, max: max, step: step, page: step * 10.0, decimals: decimals, suffix: String::new(), label: String::new() }))
+        Widget::Numeric(numeric::Numeric::Spin(numeric::SpinBox { id, value, min, max, step, page: step * 10.0, decimals, suffix: String::new(), label: String::new() }))
     }
 
     /// A horizontal slider; reports `Value(id, v)`.
     pub fn slider(id: String, value: f64, min: f64, max: f64, step: f64) -> Widget {
-        Widget::Numeric(numeric::Numeric::Slide(numeric::Slider { id: id, value: value, min: min, max: max, step: step, page: 0.0, vertical: false, ticks: 0, label: String::new() }))
+        Widget::Numeric(numeric::Numeric::Slide(numeric::Slider { id, value, min, max, step, page: 0.0, vertical: false, ticks: 0, label: String::new() }))
     }
 
     /// A two-thumb slider; reports `Range(id, low, high)`.
     pub fn range_slider(id: String, low: f64, high: f64, min: f64, max: f64, step: f64) -> Widget {
-        Widget::Numeric(numeric::Numeric::Range(numeric::RangeSlider { id: id, low: low, high: high, min: min, max: max, step: step, label: String::new() }))
+        Widget::Numeric(numeric::Numeric::Range(numeric::RangeSlider { id, low, high, min, max, step, label: String::new() }))
     }
 
     /// A rotary knob; reports `Value(id, v)`.
     pub fn dial(id: String, value: f64, min: f64, max: f64, step: f64) -> Widget {
-        Widget::Numeric(numeric::Numeric::Knob(numeric::Dial { id: id, value: value, min: min, max: max, step: step, wraps: false, label: String::new() }))
+        Widget::Numeric(numeric::Numeric::Knob(numeric::Dial { id, value, min, max, step, wraps: false, label: String::new() }))
     }
 
     // ---- choices ----
 
     /// A non-editable choice of one item key; reports `Select(id, key)`.
     pub fn select(id: String, items: Vec<CompletionItem>, selected: String, placeholder: String) -> Widget {
-        Widget::Choice(choices::Choice::One(choices::Select { id: id, items: items, selected: selected, placeholder: placeholder, label: String::new(), loading: false, error: String::new() }))
+        Widget::Choice(choices::Choice::One(choices::Select { id, items, selected, placeholder, label: String::new(), loading: false, error: String::new() }))
     }
 
     /// A searchable picker; reports `Select` (single) or `SelectMany`.
     pub fn picker(id: String, items: Vec<CompletionItem>, selected: Vec<String>, multiple: bool, placeholder: String) -> Widget {
-        Widget::Choice(choices::Choice::Pick(choices::Picker { id: id, items: items, selected: selected, multiple: multiple, placeholder: placeholder, label: String::new(), loading: false, error: String::new() }))
+        Widget::Choice(choices::Choice::Pick(choices::Picker { id, items, selected, multiple, placeholder, label: String::new(), loading: false, error: String::new() }))
     }
 
     /// An editable combo: free text (or only listed items when `strict`)
@@ -724,14 +725,14 @@ impl Widget {
 
     /// An inline command palette over the window's commands.
     pub fn command_palette(id: String) -> Widget {
-        Widget::Choice(choices::Choice::Commands(choices::Palette { id: id, placeholder: "Search commands", items: None, empty: "" }))
+        Widget::Choice(choices::Choice::Commands(choices::Palette { id, placeholder: "Search commands", items: None, empty: "" }))
     }
 
     /// A list shown like the command palette over `items`, kept in their
     /// order and narrowed to those holding what is typed; the one chosen is
     /// reported as `UiMsg::Chosen(id, key)`. With no items it says `empty`.
     pub fn quick_pick(id: String, items: Vec<CompletionItem>, placeholder: String, empty: String) -> Widget {
-        Widget::Choice(choices::Choice::Commands(choices::Palette { id: id, placeholder: placeholder, items: Some(items), empty: empty }))
+        Widget::Choice(choices::Choice::Commands(choices::Palette { id, placeholder, items: Some(items), empty }))
     }
 
     /// Items from (key, label) pairs.
@@ -743,31 +744,31 @@ impl Widget {
 
     /// A menu bar; items run commands from the window's registry.
     pub fn menu_bar(id: String, menus: Vec<menus::Menu>) -> Widget {
-        Widget::MenuBar(menus::MenuBar { id: id, menus: menus, joined: false })
+        Widget::MenuBar(menus::MenuBar { id, menus, joined: false })
     }
 
     /// A menu bar joined to the content below it: it takes the field color
     /// a text area or terminal fills with, and no line divides the two.
     pub fn joined_menu_bar(id: String, menus: Vec<menus::Menu>) -> Widget {
-        Widget::MenuBar(menus::MenuBar { id: id, menus: menus, joined: true })
+        Widget::MenuBar(menus::MenuBar { id, menus, joined: true })
     }
 
     /// This widget with a context menu (right-click, Shift+F10, Menu key).
     pub fn context_menu(self, id: String, items: Vec<menus::MenuItem>) -> Widget {
-        Widget::ContextMenu(menus::ContextMenu { id: id, child: self, items: items })
+        Widget::ContextMenu(menus::ContextMenu { id, child: self, items })
     }
 
     /// A tab strip over `content`, the active tab's content. The
     /// application keeps the tab list and the active key; see `tabs`.
     pub fn tabs(id: String, items: Vec<tabs::TabItem>, active: String, content: Widget) -> Widget {
-        Widget::Tabs(tabs::Tabs { id: id, items: items, active: active, content: content, pages: Map::new(), workspace: "", add_button: true, detachable: false, joined: false })
+        Widget::Tabs(tabs::Tabs { id, items, active, content, pages: {}, workspace: "", add_button: true, detachable: false, joined: false })
     }
 
     /// A tab strip joined to the content below it, as a terminal's tabs are:
     /// the field color, the desktop's menu text size, no dividing line, and
     /// no new-tab button.
     pub fn joined_tabs(id: String, items: Vec<tabs::TabItem>, active: String, content: Widget) -> Widget {
-        Widget::Tabs(tabs::Tabs { id: id, items: items, active: active, content: content, pages: Map::new(), workspace: "", add_button: false, detachable: false, joined: true })
+        Widget::Tabs(tabs::Tabs { id, items, active, content, pages: {}, workspace: "", add_button: false, detachable: false, joined: true })
     }
 
     /// A joined strip, as `joined_tabs` draws it, that keeps every tab's
@@ -778,19 +779,19 @@ impl Widget {
     /// `UiMsg::TabMoved(id, key, strip, index)`.
     pub fn joined_tab_pages(id: String, workspace: String, items: Vec<tabs::TabItem>, active: String, pages: Map<String, Widget>) -> Widget {
         let content = pages.get(active).unwrap_or(Widget::Empty)
-        Widget::Tabs(tabs::Tabs { id: id, items: items, active: active, content: content, pages: pages, workspace: workspace, add_button: false, detachable: true, joined: true })
+        Widget::Tabs(tabs::Tabs { id, items, active, content, pages, workspace, add_button: false, detachable: true, joined: true })
     }
 
     /// A tab strip whose tabs can move to a new window (`detach` actions).
     pub fn detachable_tabs(id: String, items: Vec<tabs::TabItem>, active: String, content: Widget) -> Widget {
-        Widget::Tabs(tabs::Tabs { id: id, items: items, active: active, content: content, pages: Map::new(), workspace: "", add_button: true, detachable: true, joined: false })
+        Widget::Tabs(tabs::Tabs { id, items, active, content, pages: {}, workspace: "", add_button: true, detachable: true, joined: false })
     }
 
     /// Retains every page's caret, undo, and scroll state, including inactive pages.
     /// A workspace gives each page one owner across the application's windows.
     pub fn tab_pages(id: String, workspace: String, items: Vec<tabs::TabItem>, active: String, pages: Map<String, Widget>) -> Widget {
         let content = pages.get(active).unwrap_or(Widget::Empty)
-        Widget::Tabs(tabs::Tabs { id: id, items: items, active: active, content: content, pages: pages, workspace: workspace, add_button: true, detachable: true, joined: false })
+        Widget::Tabs(tabs::Tabs { id, items, active, content, pages, workspace, add_button: true, detachable: true, joined: false })
     }
 
     // ---- custom ----
@@ -943,7 +944,7 @@ impl Widget {
     /// a move of a few units start a platform drag, answered by
     /// `UiMsg::DragFinished(id, operation)`.
     pub fn drag_source(self, id: String, items: Vec<windowing::DragItem>, operation: windowing::DragOperation) -> Widget {
-        self.decorate(|m| { let mut n = m; n.key = id; n.drag_source = Some(containers::DragSource { items: items, operation: operation }); n })
+        self.decorate(|m| { let mut n = m; n.key = id; n.drag_source = Some(containers::DragSource { items, operation }); n })
     }
 
     pub fn aspect(self, ratio: f64) -> Widget {

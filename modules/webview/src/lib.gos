@@ -15,12 +15,12 @@
 // answers them. Frames come in `Event::Painted`, for the model to keep and
 // `widget` to show.
 
-use std::errors
-use std::sync::{channel_unbounded, Receiver, Sender, Shared}
-
-use gui
-
-use crate::{engine, view}
+use {
+    std::errors
+    std::sync::{channel_unbounded, MutexCell, Receiver, Sender}
+    gui
+    crate::{engine, view}
+}
 
 /// The message the engine posts to the session when events are waiting.
 pub const WAKE: String = "webview"
@@ -93,7 +93,7 @@ pub enum Command {
 pub struct Engine {
     commands: Sender<Command>
     events: Receiver<Event>
-    next: Shared<i64>
+    next: MutexCell<i64>
 }
 
 /// The engine thread's side, handed to `run`.
@@ -108,7 +108,7 @@ pub struct Runner {
 pub fn engine() -> (Engine, Runner) {
     let ctx, crx = channel_unbounded()
     let etx, erx = channel_unbounded()
-    (Engine { commands: ctx, events: erx, next: Shared::new(0) }, Runner { commands: crx, events: etx, mailbox: None })
+    (Engine { commands: ctx, events: erx, next: MutexCell::new(0) }, Runner { commands: crx, events: etx, mailbox: None })
 }
 
 impl Runner {
@@ -132,7 +132,7 @@ impl Engine {
     pub fn open(&self) -> Page {
         let id = self.fresh()
         self.send(Command::Create(id))
-        Page { id: id, engine: *self }
+        Page { id, engine: *self }
     }
 
     /// The events that arrived since the last call, oldest first.
@@ -162,7 +162,6 @@ impl Engine {
 
     fn fresh(&self) -> i64 {
         self.next.update(|n| n + 1)
-        self.next.get()
     }
 
     pub(package) fn send(&self, command: Command) {

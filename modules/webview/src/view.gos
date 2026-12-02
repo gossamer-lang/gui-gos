@@ -1,8 +1,4 @@
-use gui
-use gui::{Custom, DrawOp, Role, Widget}
-use gui::geometry::{Rect, Size}
-
-use crate::{Frame, Page}
+use {gui, gui::{Custom, DrawOp, Role, Widget}, gui::geometry::{Rect, Size}, crate::{Frame, Page}}
 
 // Fills its space with `frame`, asking the page for a frame of its own size
 // whenever the one shown differs.

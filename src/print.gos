@@ -4,12 +4,7 @@
 // Exports and print jobs run in the background and answer with
 // `UiMsg::PrintProgress(job, event)`.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
-
-use crate::render::display::DrawOp
+use {std::errors, std::encoding::json, gui_engine, crate::render::display::DrawOp}
 
 /// A sheet size in points (1/72 inch), portrait.
 #[derive(PartialEq)]
@@ -158,7 +153,7 @@ fn call(method: String, args: String) -> Result<Answer, errors::Error> {
 
 fn started(answer: Answer) -> Result<Job, errors::Error> {
     match answer {
-        Answer::Id(id) => Ok(Job { id: id })
+        Answer::Id(id) => Ok(Job { id })
         _ => Err(errors::new("invalid print answer"))
     }
 }
@@ -181,7 +176,7 @@ impl PrintDocument {
     /// Lays `items` out with `setup`.
     pub fn open(items: Vec<Item>, setup: PageSetup) -> Result<PrintDocument, errors::Error> {
         match call("open", json::encode((items, setup))?)? {
-            Answer::Id(id) => Ok(PrintDocument { id: id })
+            Answer::Id(id) => Ok(PrintDocument { id })
             _ => Err(errors::new("invalid print answer"))
         }
     }
@@ -205,7 +200,7 @@ impl PrintDocument {
 
     /// The widget showing page `page` at `scale` pixels per point.
     pub fn preview(&self, id: String, page: i64, scale: f64 = 1.0) -> crate::Widget {
-        crate::Widget::PagePreview(PagePreview { id: id, document: self.id, page: page, scale: scale })
+        crate::Widget::PagePreview(PagePreview { id, document: self.id, page, scale })
     }
 
     /// Starts writing the pages to a PDF at `path` in the background.

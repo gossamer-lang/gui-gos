@@ -2,14 +2,15 @@
 // and sent to a printer. Export and printing run in the background; their
 // progress and outcome arrive as messages.
 
-use std::{env, errors, fs, path, process}
-
-use gui
-use gui::{CompletionItem, Effect, Outcome, UiMsg, Widget}
-use gui::dialogs::request
-use gui::print::{Destination, Event, Item, PageSetup, Paper, PrintDocument, PrintOptions}
-use gui::rich::{Document, Format}
-use gui::render::display::DrawOp
+use {
+    std::{env, errors, fs, path, process}
+    gui
+    gui::{CompletionItem, Effect, Outcome, UiMsg, Widget}
+    gui::dialogs::request
+    gui::print::{Destination, Event, Item, PageSetup, Paper, PrintDocument, PrintOptions}
+    gui::rich::{Document, Format}
+    gui::render::display::DrawOp
+}
 
 const SAMPLE: String = "# Quarterly report\n\nRevenue grew in every region. Grüße to the teams in Αθήνα, Москва and القاهرة.\n\n- North: 42%\n- South: 31%\n\n1. Plan\n2. Build\n\n> Ship what was promised.\n\n```\ntotal = north + south\n```\n"
 
@@ -32,7 +33,7 @@ fn chart() -> Item {
         let h = values[i] * 4
         ops.push(DrawOp::FillRect { rect: gui::Rect { x: 40 + i * 120, y: 190 - h, width: 80, height: h }, color: gui::Color::rgb(30, (100 + i * 50) as% u8, 200) })
     }
-    Item::Drawing { ops: ops, width: 400.0, height: 200.0 }
+    Item::Drawing { ops, width: 400.0, height: 200.0 }
 }
 
 fn items(m: Model) -> Vec<Item> {
@@ -54,10 +55,15 @@ fn setup(m: Model) -> PageSetup {
 fn init() -> Model {
     let printers = gui::print::destinations().unwrap_or(#[])
     let chosen = printers.iter().find(|p| p.default).or(printers.iter().next()).map(|p| p.name).unwrap_or("")
-    let document = Document::import(Format::Markdown, SAMPLE).unwrap()
-    let mut m = Model { document: document, printed: PrintDocument::default(), paper: Paper::A4, landscape: false, page: 1, pages: 0, status: "Ready", printers: printers, destination: chosen }
-    m.printed = PrintDocument::open(items(m), setup(m)).unwrap()
-    m.pages = m.printed.page_count().unwrap_or(0)
+    let document = Document::import(Format::Markdown, SAMPLE).expect("the sample is valid Markdown")
+    let mut m = Model { document, printed: PrintDocument::default(), paper: Paper::A4, landscape: false, page: 1, pages: 0, status: "Ready", printers, destination: chosen }
+    match PrintDocument::open(items(m), setup(m)) {
+        Ok(printed) => {
+            m.printed = printed
+            m.pages = printed.page_count().unwrap_or(0)
+        }
+        Err(why) => m.status = f"Cannot prepare the document: {why}"
+    }
     m
 }
 

@@ -1,7 +1,5 @@
 // Run interactively from widgets-showcase with gos run tools/native-dialog-smoke.gos.
-use gui::{start, UiMsg, Widget}
-use gui::dialogs::request
-use std::errors
+use {gui::{start, UiMsg, Widget}, gui::dialogs::request, std::errors}
 
 fn main() -> Result<(), errors::Error> {
     let mut session = start("Native dialog verification", "dev.gossamer.gui-native-dialog-smoke")?

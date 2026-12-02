@@ -4,8 +4,7 @@
 //
 //     gos run tools/gen-fonts.gos
 
-use std::fs
-use std::encoding::base64
+use {std::fs, std::encoding::base64}
 
 const FACES: [(String, String); 4] = [
     ("SANS", "assets/fonts/DejaVuSans.ttf")

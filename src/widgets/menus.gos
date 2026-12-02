@@ -13,15 +13,16 @@
 // closes everything without reaching what is under it.
 
 
-use windowing
-
-use crate::accessibility::{AccessNode, Role}
-use crate::commands::Command
-use crate::render::icons::Icon
-use crate::style::Theme
-use crate::widgets::Widget
-use crate::widgets::cx::{command, Node}
-use crate::widgets::state::StateStore
+use {
+    windowing
+    crate::accessibility::{AccessNode, Role}
+    crate::commands::Command
+    crate::render::icons::Icon
+    crate::style::Theme
+    crate::widgets::Widget
+    crate::widgets::cx::{command, Node}
+    crate::widgets::state::StateStore
+}
 
 /// One menu entry.
 #[derive(PartialEq)]
@@ -46,26 +47,26 @@ pub struct Menu {
 
 impl Menu {
     pub fn new(label: String, items: Vec<MenuItem>) -> Menu {
-        Menu { label: label, items: items }
+        Menu { label, items }
     }
 }
 
 /// An action entry for `command`.
 pub fn item(command: String) -> MenuItem {
-    MenuItem::Action { command: command, label: String::new(), icon: None }
+    MenuItem::Action { command, label: String::new(), icon: None }
 }
 
 /// An action entry with its own label.
 pub fn labeled(command: String, label: String) -> MenuItem {
-    MenuItem::Action { command: command, label: label, icon: None }
+    MenuItem::Action { command, label, icon: None }
 }
 
 pub fn radio(command: String, label: String) -> MenuItem {
-    MenuItem::Radio { command: command, label: label }
+    MenuItem::Radio { command, label }
 }
 
 pub fn submenu(label: String, items: Vec<MenuItem>) -> MenuItem {
-    MenuItem::Submenu { label: label, items: items }
+    MenuItem::Submenu { label, items }
 }
 
 pub fn separator() -> MenuItem {
@@ -342,7 +343,7 @@ pub fn native_menu_bar(menus: Vec<Menu>, registry: Vec<Command>) -> (Vec<windowi
     for menu in menus {
         let label, _ = mnemonic(menu.label)
         let entries = native_entries(menu.items, registry, &mut commands, &mut group)
-        out.push(windowing::Menu { title: label, entries: entries })
+        out.push(windowing::Menu { title: label, entries })
     }
     (out, commands)
 }
@@ -369,7 +370,7 @@ fn native_shortcut(command: Command) -> Option<windowing::Shortcut> {
         gui: stroke.primary || stroke.meta
         ..windowing::Mods::default()
     }
-    Some(windowing::Shortcut { key: stroke.key, mods: mods })
+    Some(windowing::Shortcut { key: stroke.key, mods })
 }
 
 fn native_entries(items: Vec<MenuItem>, registry: Vec<Command>, commands: &mut Vec<String>, group: &mut u32) -> Vec<windowing::MenuEntry> {
@@ -387,9 +388,9 @@ fn native_entries(items: Vec<MenuItem>, registry: Vec<Command>, commands: &mut V
                 let title, _ = mnemonic(if label.is_empty() { c.label } else { label })
                 let shortcut = native_shortcut(c)
                 if c.checked >= 0 {
-                    out.push(windowing::MenuEntry::Check { id: id, title: title, enabled: c.enabled, checked: c.checked == 1, shortcut: shortcut })
+                    out.push(windowing::MenuEntry::Check { id, title, enabled: c.enabled, checked: c.checked == 1, shortcut })
                 } else {
-                    out.push(windowing::MenuEntry::Action { id: id, title: title, enabled: c.enabled, shortcut: shortcut })
+                    out.push(windowing::MenuEntry::Action { id, title, enabled: c.enabled, shortcut })
                 }
             }
             MenuItem::Radio { command, label } => {
@@ -402,13 +403,13 @@ fn native_entries(items: Vec<MenuItem>, registry: Vec<Command>, commands: &mut V
                 commands.push(c.id)
                 let id = commands.len() as% u32
                 let title, _ = mnemonic(if label.is_empty() { c.label } else { label })
-                out.push(windowing::MenuEntry::Radio { id: id, title: title, enabled: c.enabled, checked: c.checked == 1, group: *group, shortcut: native_shortcut(c) })
+                out.push(windowing::MenuEntry::Radio { id, title, enabled: c.enabled, checked: c.checked == 1, group: *group, shortcut: native_shortcut(c) })
             }
             MenuItem::Submenu { label, items } => {
                 in_radio_run = false
                 let title, _ = mnemonic(label)
                 let entries = native_entries(items, registry, commands, group)
-                out.push(windowing::MenuEntry::Submenu { title: title, enabled: true, entries: entries })
+                out.push(windowing::MenuEntry::Submenu { title, enabled: true, entries })
             }
             MenuItem::Separator | MenuItem::Header(_) => {
                 in_radio_run = false

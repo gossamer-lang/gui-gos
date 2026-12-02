@@ -6,13 +6,14 @@
 // pointer capture, popups, timers, IME placement, and messages, and the
 // session applies those requests after the pass.
 
-use windowing
-use windowing::{Key, Mods, MouseButton}
-
-use crate::commands::Command
-use crate::dialogs::Outcome
-use crate::geometry::{Constraints, Rect, Size}
-use crate::style::color::Color
+use {
+    windowing
+    windowing::{Key, Mods, MouseButton}
+    crate::commands::Command
+    crate::dialogs::Outcome
+    crate::geometry::{Constraints, Rect, Size}
+    crate::style::color::Color
+}
 
 /// The laid-out form of one widget: its rectangle relative to its
 /// parent's origin, its children's nodes in `Widget::children` order, and
@@ -293,7 +294,7 @@ pub struct PopupRequest {
 
 impl PopupRequest {
     pub fn new(owner: String, level: i64, anchor: Rect, size: Size, placement: Placement, takes_keys: bool, dismiss_outside: bool) -> PopupRequest {
-        PopupRequest { owner: owner, level: level, anchor: anchor, size: size, placement: placement, takes_keys: takes_keys, dismiss_outside: dismiss_outside, closes_on_owner_press: false }
+        PopupRequest { owner, level, anchor, size, placement, takes_keys, dismiss_outside, closes_on_owner_press: false }
     }
 
     /// This request, closed by a press on its owner.

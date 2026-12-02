@@ -1,9 +1,6 @@
 // Persistent native documents. Handles share rope snapshots across callbacks
 // and windows; only explicit read() calls copy text into the application.
-use std::errors
-use std::encoding::json
-
-use gui_engine
+use {std::errors, std::encoding::json, gui_engine}
 
 #[derive(PartialEq)]
 pub struct Record {

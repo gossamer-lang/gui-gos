@@ -6,8 +6,7 @@
 // theme, a subtree override (`Widget::themed`), then the control's own
 // interaction state.
 
-use crate::style::color::Color
-use crate::text::layout::TextStyle
+use {crate::style::color::Color, crate::text::layout::TextStyle}
 
 /// Which palette a theme draws from.
 #[derive(PartialEq, Eq)]

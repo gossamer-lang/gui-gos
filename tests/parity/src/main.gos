@@ -1,12 +1,13 @@
-use std::errors
-use std::sync::{channel, channel_unbounded}
-
-use gui::{EditState, TaskOutcome, UiMsg, Widget}
-use gui::text::offsets
-use gui::text::offsets::{ByteOffset, ScalarIndex, Utf16Offset}
-use gui::text::syntax
-use gui::widgets::completion
-use windowing
+use {
+    std::errors
+    std::sync::{channel, channel_unbounded}
+    gui::{EditState, TaskOutcome, UiMsg, Widget}
+    gui::text::offsets
+    gui::text::offsets::{ByteOffset, ScalarIndex, Utf16Offset}
+    gui::text::syntax
+    gui::widgets::completion
+    windowing
+}
 
 #[cfg(feature = "probe")]
 use crate::probe

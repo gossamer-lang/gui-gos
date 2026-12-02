@@ -82,7 +82,7 @@ pub fn check_byte(text: String, at: ByteOffset) -> Result<ByteOffset, OffsetErro
     let ByteOffset(b) = at
     let len = text.byte_len()
     if b < 0 || b > len {
-        return Err(OffsetError::OutOfRange { offset: b, len: len })
+        return Err(OffsetError::OutOfRange { offset: b, len })
     }
     if b < len && (text.byte_at(b) & 0xC0) == 0x80 {
         return Err(OffsetError::InsideScalar { offset: b })
@@ -217,7 +217,7 @@ impl ByteRange {
         if start > end {
             return Err(OffsetError::Reversed { start: start.0, end: end.0 })
         }
-        Ok(ByteRange { start: start, end: end })
+        Ok(ByteRange { start, end })
     }
 
     /// The byte range of the scalar range `start..end` of `text`.
@@ -286,7 +286,7 @@ impl LineIndex {
             }
             i += 1
         }
-        LineIndex { text: text, starts: starts }
+        LineIndex { text, starts }
     }
 
     /// The number of lines; an empty text and a text ending in `\n` both end with an empty line.
@@ -298,7 +298,7 @@ impl LineIndex {
     pub fn line_range(&self, line: i64) -> Result<ByteRange, OffsetError> {
         let lines = self.starts.len()
         if line < 0 || line >= lines {
-            return Err(OffsetError::LineOutOfRange { line: line, lines: lines })
+            return Err(OffsetError::LineOutOfRange { line, lines })
         }
         let end = if line + 1 < lines { self.starts[line + 1] - 1 } else { self.text.byte_len() }
         Ok(ByteRange { start: ByteOffset(self.starts[line]), end: ByteOffset(end) })

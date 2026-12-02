@@ -5,13 +5,14 @@
 // produces (padding, margins, size limits, alignment, backgrounds,
 // borders, tooltips, visibility, disabled subtrees, theme overrides).
 
-use windowing
-
-use crate::accessibility::{AccessNode, Role}
-use crate::geometry::{Constraints, Insets, Rect, Size}
-use crate::widgets::{Axis, CrossAlign, MainAlign, Modifiers, Widget}
-use crate::widgets::cx::Node
-use crate::widgets::state::{ScrollState, StateStore, WState}
+use {
+    windowing
+    crate::accessibility::{AccessNode, Role}
+    crate::geometry::{Constraints, Insets, Rect, Size}
+    crate::widgets::{Axis, CrossAlign, MainAlign, Modifiers, Widget}
+    crate::widgets::cx::Node
+    crate::widgets::state::{ScrollState, StateStore, WState}
+}
 
 // ---- flex ----
 
@@ -29,7 +30,7 @@ pub struct Flex {
 impl Flex {
     pub fn new(axis: Axis, children: Vec<Widget>, spacing: i64) -> Flex {
         let cross = if axis == Axis::Vertical { CrossAlign::Start } else { CrossAlign::Center }
-        Flex { axis: axis, children: children, spacing: spacing, main: MainAlign::Start, cross: cross }
+        Flex { axis, children, spacing, main: MainAlign::Start, cross }
     }
 }
 

@@ -5,15 +5,15 @@
 //
 //     gos run . [golden-dir] [report-dir]
 
-use std::{env, errors, fs, path}
-use std::encoding::base64
-use std::image
-
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::style::ThemeKind
-use gui::widgets::menus
-use windowing
+use {
+    std::{env, errors, fs, path}
+    std::image
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::style::ThemeKind
+    gui::widgets::menus
+    windowing
+}
 
 // One scene: its name, theme, direction, view, and what to do before the capture.
 struct Scene {
@@ -123,11 +123,8 @@ fn scenes() -> Vec<Scene> {
 }
 
 fn pixels_of_png(file: String) -> Result<(i64, i64, Vec<u8>), errors::Error> {
-    let bytes = fs::read(file)?
-    let img = image::decode_base64(base64::encode(bytes))
-    if img == 0 { return Err(errors::new(f"{file} is not a PNG")) }
-    defer { let _ = image::release(img) }
-    Ok((image::width(img), image::height(img), image::to_rgba_bytes(img)))
+    let img = image::decode(fs::read(file)?).map_err(|e| errors::wrap(e, f"reading {file}"))?
+    Ok((img.width(), img.height(), img.pixels()))
 }
 
 // Renders `scene` into the PNG file `file`.

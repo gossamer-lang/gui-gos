@@ -4,21 +4,22 @@
 // text arrives as `Event::Text` and composition as `Event::Composing`, so
 // dead keys, AltGr, and input methods behave the platform's way.
 
-use std::math::floor
-use std::unicode
-use windowing::Key
-
-use crate::accessibility::{AccessNode, Role}
-use crate::editing
-use crate::editing::{EditKind, EditState, Validity}
-use crate::geometry::Rect
-use crate::render::icons::Icon
-use crate::style::{Theme, TextRole}
-use crate::text::layout::{TextStyle}
-use crate::widgets::completion
-use crate::widgets::completion::{Completion, CompletionItem, Source}
-use crate::widgets::cx::Node
-use crate::widgets::state::{StateStore, WState}
+use {
+    std::math::floor
+    std::unicode
+    windowing::Key
+    crate::accessibility::{AccessNode, Role}
+    crate::editing
+    crate::editing::{EditKind, EditState, Validity}
+    crate::geometry::Rect
+    crate::render::icons::Icon
+    crate::style::{Theme, TextRole}
+    crate::text::layout::{TextStyle}
+    crate::widgets::completion
+    crate::widgets::completion::{Completion, CompletionItem, Source}
+    crate::widgets::cx::Node
+    crate::widgets::state::{StateStore, WState}
+}
 
 /// What kind of text input.
 #[derive(PartialEq, Eq)]
@@ -99,13 +100,13 @@ impl TextInput {
 
     pub fn new(id: String, text: String, placeholder: String, kind: InputKind) -> TextInput {
         TextInput {
-            id: id
-            text: text
+            id
+            text
             document: 0
             rich_document: 0
             rich_block: 0
-            placeholder: placeholder
-            kind: kind
+            placeholder
+            kind
             rows: 4
             read_only: false
             max_length: 0

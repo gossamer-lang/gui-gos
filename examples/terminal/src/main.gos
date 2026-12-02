@@ -3,11 +3,12 @@
 // window's, and the window closes when the program exits. Copy, paste and
 // select all are the terminal's own commands.
 
-use std::{env, errors, os}
-
-use gui
-use gui::{UiMsg, Widget}
-use gui::terminal::{Cell, Command, Event, Terminal}
+use {
+    std::{env, errors, os}
+    gui
+    gui::{UiMsg, Widget}
+    gui::terminal::{Cell, Command, Event, Terminal}
+}
 
 struct Model {
     terminal: Terminal
@@ -18,7 +19,7 @@ fn shell() -> Command {
         Command { program: "cmd.exe", args: #[], cwd: "", env: #[] }
     } else {
         let program = env::var("SHELL").unwrap_or("/bin/sh")
-        Command { program: program, args: #[], cwd: "", env: #[] }
+        Command { program, args: #[], cwd: "", env: #[] }
     }
 }
 
@@ -35,12 +36,12 @@ fn demo() -> Command {
 }
 
 fn init(command: Command) -> Model {
-    let terminal = Terminal::open().unwrap()
+    let terminal = Terminal::open().expect("the example has nothing to show without its terminal")
     if let Err(why) = terminal.spawn(command) {
         eprintln(f"terminal: cannot run {command.program}: {why}")
         gui::perform(gui::Effect::Quit)
     }
-    Model { terminal: terminal }
+    Model { terminal }
 }
 
 fn update(m: Model, msg: UiMsg) -> Model {
@@ -59,7 +60,7 @@ fn update(m: Model, msg: UiMsg) -> Model {
             Event::PathActivated(path, _, _) => gui::perform(gui::Effect::OpenUrl(f"file://{path}"))
             Event::Clipboard(text) => gui::perform(gui::Effect::SetClipboard(text))
             Event::PasteHeld(text) => if let Err(why) = m.terminal.paste(text) { eprintln(f"terminal: {why}") }
-            Event::Notify(_, _) | Event::PrimarySelection(_) | Event::Focused | Event::Foreground(_, _) | Event::Status(_) | Event::Attention(_) => ()
+            Event::Notify(_, _) | Event::PrimarySelection(_) | Event::Focused | Event::Unfocused | Event::Selected(_) | Event::Foreground(_, _) | Event::Status(_) | Event::Attention(_) => ()
         }
         _ => ()
     }
@@ -144,8 +145,7 @@ fn main() -> Result<(), errors::Error> {
         require(gui::app::host::callback_count() == 0, "the terminal example leaked callbacks")?
         return Ok(())
     }
-    if args.contains("--standalone") {
-        let at = args.position(|a| a == "--standalone").unwrap()
+    if let Some(at) = args.position(|a| a == "--standalone") {
         let rest = args.skip(at + 1)
         let command = if rest.is_empty() {
             shell()

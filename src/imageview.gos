@@ -4,10 +4,7 @@
 // outcome arrives as `UiMsg::Image(viewer, status)`. Decoded images share a
 // bounded cache keyed by file identity, so a replaced file decodes afresh.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
+use {std::errors, std::encoding::json, gui_engine}
 
 #[derive(PartialEq, Eq)]
 pub enum Format { Png, Jpeg, Gif, Svg }
@@ -71,7 +68,7 @@ fn call(method: String, id: i64, args: String) -> Result<Answer, errors::Error> 
 impl Viewer {
     pub fn open() -> Result<Viewer, errors::Error> {
         match call("open", 0, "null")? {
-            Answer::Id(id) => Ok(Viewer { id: id })
+            Answer::Id(id) => Ok(Viewer { id })
             _ => Err(errors::new("invalid image viewer answer"))
         }
     }
@@ -111,7 +108,7 @@ impl Viewer {
     }
 
     pub fn view(&self, id: String, label: String, width: i64 = 600, height: i64 = 400) -> crate::Widget {
-        crate::Widget::ImageView(View { id: id, viewer: self.id, label: label, width: width, height: height })
+        crate::Widget::ImageView(View { id, viewer: self.id, label, width, height })
     }
 
     pub fn close(&self) {

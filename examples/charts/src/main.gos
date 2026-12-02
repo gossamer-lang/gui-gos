@@ -3,13 +3,14 @@
 // drag pans, the wheel zooms and Home fits again. The data table beside the chart is the chart's accessible
 // alternative; the chart exports as PNG and prints through the shared path.
 
-use std::{env, errors, fs, math, path, process}
-
-use gui
-use gui::{CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
-use gui::chart::{Axis, Chart, Kind, Scale, SeriesStyle, Spec}
-use gui::dialogs::request
-use gui::print::{Event, PageSetup, PrintDocument}
+use {
+    std::{env, errors, fs, math, path, process}
+    gui
+    gui::{CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
+    gui::chart::{Axis, Chart, Kind, Scale, SeriesStyle, Spec}
+    gui::dialogs::request
+    gui::print::{Event, PageSetup, PrintDocument}
+}
 
 // Samples per tick, and the tick in milliseconds.
 const BATCH: i64 = 10
@@ -29,14 +30,14 @@ fn quarters() -> Vec<String> {
 
 fn init() -> Model {
     let spec = Spec::titled("Throughput", Axis { label: "Sample", scale: Scale::Linear }, Axis { label: "Requests/s", scale: Scale::Linear })
-    let chart = Chart::open(spec).unwrap()
+    let chart = Chart::open(spec).expect("the example has nothing to show without its chart")
     let mut baseline = #[]
     for i in 0..50 {
         baseline.push((i as f64, 100.0 + (i % 7) as f64 * 3.0))
     }
     let _ = chart.add_series(SeriesStyle::named("Baseline", Kind::Area), baseline)
     let _ = chart.add_series(SeriesStyle::named("Live", Kind::Line, 500))
-    Model { chart: chart, status: "Ready", feeding: false, fed: 0, baseline_hidden: false }
+    Model { chart, status: "Ready", feeding: false, fed: 0, baseline_hidden: false }
 }
 
 fn export_base() -> String {
@@ -64,14 +65,19 @@ fn export(m: Model, id: String, path: String) -> Model {
             Err(why) => f"Failed: {why}"
         }
     } else {
-        let item = n.chart.print_item(480, 300).unwrap()
-        let document = PrintDocument::open(#[item], PageSetup::default()).unwrap()
-        n.status = match document.export_pdf("Throughput", path) {
+        n.status = match export_pdf(n.chart, path) {
             Ok(_) => "Exporting PDF"
             Err(why) => f"Failed: {why}"
         }
     }
     n
+}
+
+fn export_pdf(chart: Chart, path: String) -> Result<(), errors::Error> {
+    let item = chart.print_item(480, 300)?
+    let document = PrintDocument::open(#[item], PageSetup::default())?
+    document.export_pdf("Throughput", path)?
+    Ok(())
 }
 
 fn update(m: Model, msg: UiMsg) -> Model {

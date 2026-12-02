@@ -15,7 +15,7 @@ fn enum_text(node: Node) -> String {
 fn main() {
     for _ in 0..4 {
         let raw = json::parse("{\"kept\":true}").unwrap()
-        let first = Holder { raw: raw }
+        let first = Holder { raw }
         let second = first
         let mut changed = second
         changed = decoded("{\"raw\":[1,2]}")

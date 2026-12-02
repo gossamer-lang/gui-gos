@@ -15,14 +15,15 @@
 // Shift extends from the anchor; Ctrl moves focus without selecting;
 // Enter (or a double click) activates; letters jump by typeahead.
 
-use crate::text::layout::TextAlign
-use windowing
-
-use crate::editing::EditState
-use crate::models::{position_after, ModelChange}
-use crate::style::Theme
-use crate::text::layout::{TextAlign}
-use crate::widgets::state::{StateStore, WState}
+use {
+    crate::text::layout::TextAlign
+    windowing
+    crate::editing::EditState
+    crate::models::{position_after, ModelChange}
+    crate::style::Theme
+    crate::text::layout::{TextAlign}
+    crate::widgets::state::{StateStore, WState}
+}
 
 /// One row of a list or icon grid.
 #[derive(PartialEq)]
@@ -42,7 +43,7 @@ pub struct Row {
 
 impl Row {
     pub fn new(key: String, label: String) -> Row {
-        Row { key: key, label: label, detail: String::new(), icon: None, disabled: false, depth: 0, expandable: false, expanded: false, cells: #[] }
+        Row { key, label, detail: String::new(), icon: None, disabled: false, depth: 0, expandable: false, expanded: false, cells: #[] }
     }
 }
 
@@ -68,7 +69,7 @@ pub struct Column {
 
 impl Column {
     pub fn new(key: String, title: String, width: i64) -> Column {
-        Column { key: key, title: title, width: width, min_width: 40, sortable: true, editable: false, align: TextAlign::Start }
+        Column { key, title, width, min_width: 40, sortable: true, editable: false, align: TextAlign::Start }
     }
 }
 
@@ -112,7 +113,7 @@ impl Collection {
     /// A list of `count` rows, `row(i)` describing each, with nothing
     /// selected, fixed-height rows, and no columns.
     pub fn new(id: String, count: i64, row: Fn(i64) -> Row) -> Collection {
-        Collection { id: id, count: count, row: crate::app::host::rows(row), height_of: None, revision: 0, changes: #[], selected: #[], multiple: false, mode: ViewMode::List, columns: #[], sort: (String::new(), true), label: String::new(), empty_text: String::new(), rows: 0, tree: false, drag_offer: None, delegate: None }
+        Collection { id, count, row: crate::app::host::rows(row), height_of: None, revision: 0, changes: #[], selected: #[], multiple: false, mode: ViewMode::List, columns: #[], sort: (String::new(), true), label: String::new(), empty_text: String::new(), rows: 0, tree: false, drag_offer: None, delegate: None }
     }
 
     /// Rows `height_of(i)` interface units tall instead of one fixed height.
@@ -281,7 +282,7 @@ impl Default for CollectionState {
             extents_scale: 0.0
             revision: -1
             focus_index: -1
-            widths: Map::new()
+            widths: {}
             order: #[]
             drag_kind: 0
             dragged_column: String::new()

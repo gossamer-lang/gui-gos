@@ -1,25 +1,25 @@
 // app: the session, which runs in the toolkit. Every method call crosses as
 // JSON: the arguments as an array, the answer as the method's value.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
-use windowing
-use windowing::{Key, Mods}
-
-use crate::accessibility::AccessNode
-use crate::app::{host, wire}
-use crate::commands::Command
-use crate::dialogs::Outcome
-use crate::dialogs::request::{DialogRequest, Modality}
-use crate::editing::EditState
-use crate::geometry::{Rect, Size}
-use crate::services::apps::AppIcon
-use crate::style::Theme
-use crate::widgets::Widget
-use crate::widgets::completion::ChoiceState
-use crate::widgets::cx::UiMsg
+use {
+    std::errors
+    std::encoding::json
+    gui_engine
+    windowing
+    windowing::{Key, Mods}
+    crate::accessibility::AccessNode
+    crate::app::{host, wire}
+    crate::commands::Command
+    crate::dialogs::Outcome
+    crate::dialogs::request::{DialogRequest, Modality}
+    crate::editing::EditState
+    crate::geometry::{Rect, Size}
+    crate::services::apps::AppIcon
+    crate::style::Theme
+    crate::widgets::Widget
+    crate::widgets::completion::ChoiceState
+    crate::widgets::cx::UiMsg
+}
 
 /// Last-frame rendering work and retained byte accounting for a window.
 #[derive(Default, PartialEq)]
@@ -104,7 +104,7 @@ fn answer<T>(decoded: Result<T, errors::Error>) -> T {
 /// Starts a session for application `name`, identified to the desktop as
 /// `app_id`.
 pub fn start(name: String, app_id: String) -> Result<Session, errors::Error> {
-    gui_engine::start(name, app_id).map(|id| Session { id: id }).map_err(failed)
+    gui_engine::start(name, app_id).map(|id| Session { id }).map_err(failed)
 }
 
 impl Session {
@@ -216,7 +216,7 @@ impl Session {
     /// A mailbox other goroutines post messages through.
     pub fn mailbox(&self) -> Mailbox {
         match gui_engine::mailbox(self.id) {
-            Ok(id) => Mailbox { id: id }
+            Ok(id) => Mailbox { id }
             Err(e) => panic(f"gui: mailbox: {e}")
         }
     }
@@ -548,7 +548,7 @@ impl Session {
             Ok(a) => {
                 let both = wire::items(a)
                 let values = answer(json::parse(both[1]).map_err(|e| errors::wrap(e, "dialog values")))
-                let mut out: Map<String, String> = Map::new()
+                let mut out: Map<String, String> = {}
                 for key in json::keys(values).unwrap_or(#[]) {
                     out[key] = json::get(values, key).and_then(|v| json::as_str(v)).unwrap_or("")
                 }
@@ -642,7 +642,7 @@ pub fn launch_command_line(instance: String, arguments: Vec<String>) -> Launch {
 fn claimed(answer: Result<String, String>) -> Launch {
     match answer {
         Ok(answered) => match answered.to_i64() {
-            Some(id) => Launch::Primary(Listener { id: id })
+            Some(id) => Launch::Primary(Listener { id })
             None => if wire::text(answered) == "forwarded" { Launch::Forwarded } else { Launch::Alone }
         }
         Err(error) => Launch::Failed(error)

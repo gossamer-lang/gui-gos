@@ -2,14 +2,15 @@
 // tabs, move panes with Ctrl+Alt+arrows, detach them into windows of their
 // own, and find the arrangement as it was on the next start.
 
-use std::{env, errors, fs, path}
-use std::encoding::json
-
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::commands::Command
-use gui::dock::{Change, Drop, Layout, Pane, Zone}
-use gui::widgets::menus
+use {
+    std::{env, errors, fs, path}
+    std::encoding::json
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::commands::Command
+    gui::dock::{Change, Drop, Layout, Pane, Zone}
+    gui::widgets::menus
+}
 
 const DOCK: String = "dock"
 
@@ -48,7 +49,7 @@ fn init() -> Model {
         Ok(saved) => {
             let layout, repairs = Layout::restore(saved, panes_known())
             let status = if repairs.is_empty() { "Restored the saved layout" } else { f"Repaired: {repairs.join("; ")}" }
-            Model { layout: layout, notes: "", focused: "editor", status: status, log: #[status] }
+            Model { layout, notes: "", focused: "editor", status, log: #[status] }
         }
         Err(_) => Model { layout: first_layout(), notes: "", focused: "editor", status: "Drag a tab beside or onto a group to rearrange the panes", log: #[] }
     }

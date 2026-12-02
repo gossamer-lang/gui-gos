@@ -1,8 +1,7 @@
 // request: typed dialog requests. Each names the dialog with an id that
 // comes back in exactly one `UiMsg::Dialog(id, outcome)`.
 
-use crate::editing::Validity
-use crate::style::color::Color
+use {crate::editing::Validity, crate::style::color::Color}
 
 /// How serious a message is; shown with an icon and in text, never by
 /// color alone.
@@ -53,7 +52,7 @@ pub struct DialogAction {
 
 impl DialogAction {
     pub fn new(id: String, label: String, role: ButtonRole) -> DialogAction {
-        DialogAction { id: id, label: crate::localization::tr(label), role: role }
+        DialogAction { id, label: crate::localization::tr(label), role }
     }
 }
 
@@ -254,7 +253,7 @@ impl DialogRequest {
 // ---- convenience constructors ----
 
 fn message(id: String, severity: Severity, title: String, text: String, actions: Vec<DialogAction>) -> DialogRequest {
-    DialogRequest::Message { id: id, severity: severity, title: title, message: text, detail: String::new(), actions: actions }
+    DialogRequest::Message { id, severity, title, message: text, detail: String::new(), actions }
 }
 
 /// An acknowledgement: a message and OK.
@@ -275,7 +274,7 @@ pub fn error(id: String, title: String, text: String, detail: String, retry: boo
     let mut actions = #[]
     if retry { actions.push(DialogAction::new("retry", "Retry", ButtonRole::Accept)) }
     actions.push(DialogAction::new("close", "Close", if retry { ButtonRole::Reject } else { ButtonRole::Accept }))
-    DialogRequest::Message { id: id, severity: Severity::Error, title: title, message: text, detail: detail, actions: actions }
+    DialogRequest::Message { id, severity: Severity::Error, title, message: text, detail, actions }
 }
 
 /// A yes/no style confirmation with caller labels; the safe choice is
@@ -315,14 +314,14 @@ pub fn confirm_unsaved(id: String, name: String) -> DialogRequest {
 
 /// A one-line text prompt.
 pub fn prompt(id: String, title: String, label: String, initial: String) -> DialogRequest {
-    DialogRequest::Input { id: id, title: title, label: label, initial: initial, spec: InputSpec::Text, validator: None }
+    DialogRequest::Input { id, title, label, initial, spec: InputSpec::Text, validator: None }
 }
 
 /// A filtered list of (key, label) options. A single choice answers
 /// `Outcome::Action(key)`; with `multiple`, rows are checked and OK answers
 /// `Outcome::Keys` in the options' order.
 pub fn choose(id: String, title: String, label: String, options: Vec<(String, String)>, multiple: bool) -> DialogRequest {
-    DialogRequest::Input { id: id, title: title, label: label, initial: "", spec: InputSpec::Choice(options, multiple), validator: None }
+    DialogRequest::Input { id, title, label, initial: "", spec: InputSpec::Choice(options, multiple), validator: None }
 }
 
 /// Asks whether `origin` may use `what` (notifications, location, ...).
@@ -339,8 +338,8 @@ pub fn permission(id: String, origin: String, what: String) -> DialogRequest {
 /// `Outcome::Text` holding "line" or "line:column", both counted from 1;
 /// `parse_location` reads it back.
 pub fn go_to_line(id: String, lines: i64, initial: String) -> DialogRequest {
-    let label = crate::localization::message("goto", "Line (1 to {count}), or line:column", lines, Map::new())
-    DialogRequest::Input { id: id, title: crate::localization::tr("Go to Line"), label: label, initial: initial, spec: InputSpec::Text, validator: Some(crate::app::host::validator(|text| location_validity(text, lines))) }
+    let label = crate::localization::message("goto", "Line (1 to {count}), or line:column", lines, {})
+    DialogRequest::Input { id, title: crate::localization::tr("Go to Line"), label, initial, spec: InputSpec::Text, validator: Some(crate::app::host::validator(|text| location_validity(text, lines))) }
 }
 
 /// The 1-based line and column of a "line" or "line:column" answer; the
@@ -361,33 +360,33 @@ fn location_validity(text: String, lines: i64) -> Validity {
     }
     match parse_location(text) {
         Some((line, _)) => {
-            if line <= lines { Validity::Valid } else { Validity::Invalid(crate::localization::message("goto", "The document has {count} lines", lines, Map::new())) }
+            if line <= lines { Validity::Valid } else { Validity::Invalid(crate::localization::message("goto", "The document has {count} lines", lines, {})) }
         }
         None => Validity::Invalid(crate::localization::tr("Enter a line number, or line:column"))
     }
 }
 
 pub fn color(id: String, title: String, initial: Color) -> DialogRequest {
-    DialogRequest::Color { id: id, title: title, initial: initial, alpha: true }
+    DialogRequest::Color { id, title, initial, alpha: true }
 }
 
 /// Open one file.
 pub fn open_file(id: String, title: String, filters: Vec<FileFilter>) -> DialogRequest {
-    DialogRequest::File { id: id, mode: FileMode::Open, title: title, directory: String::new(), name: String::new(), filters: filters, backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
+    DialogRequest::File { id, mode: FileMode::Open, title, directory: String::new(), name: String::new(), filters, backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
 }
 
 /// Choose where to save.
 pub fn save_file(id: String, title: String, name: String, filters: Vec<FileFilter>) -> DialogRequest {
-    DialogRequest::File { id: id, mode: FileMode::Save, title: title, directory: String::new(), name: name, filters: filters, backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
+    DialogRequest::File { id, mode: FileMode::Save, title, directory: String::new(), name, filters, backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
 }
 
 /// Choose a folder.
 pub fn select_folder(id: String, title: String) -> DialogRequest {
-    DialogRequest::File { id: id, mode: FileMode::Folder, title: title, directory: String::new(), name: String::new(), filters: #[], backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
+    DialogRequest::File { id, mode: FileMode::Folder, title, directory: String::new(), name: String::new(), filters: #[], backend: FileBackend::Auto, purpose: String::new(), needs_favorites: false }
 }
 
 pub fn about(id: String, name: String, version: String, description: String) -> DialogRequest {
-    DialogRequest::About { id: id, name: name, version: version, description: description, credits: String::new(), licenses: String::new(), diagnostics: String::new(), links: #[] }
+    DialogRequest::About { id, name, version, description, credits: String::new(), licenses: String::new(), diagnostics: String::new(), links: #[] }
 }
 
 impl Display for DialogRequest {
@@ -406,20 +405,20 @@ impl Debug for DialogRequest {
 pub fn toolkit_file(req: DialogRequest) -> DialogRequest {
     match req {
         DialogRequest::File { id, mode, title, directory, name, filters, purpose, .. } => DialogRequest::File {
-            id: id, mode: mode, title: title, directory: directory, name: name
-            filters: filters, backend: FileBackend::Toolkit, purpose: purpose, needs_favorites: true
+            id, mode, title, directory, name
+            filters, backend: FileBackend::Toolkit, purpose, needs_favorites: true
         }
         _ => req
     }
 }
 
 /// A family/style/size picker with reversible live preview.
-pub fn font(id: String, title: String, initial: String) -> DialogRequest { DialogRequest::Font { id: id, title: title, initial: initial } }
-pub fn date(id: String, title: String, initial: String, mode: DateMode, min: String, max: String) -> DialogRequest { DialogRequest::Date { id: id, title: title, initial: initial, mode: mode, min: min, max: max } }
-pub fn preferences(id: String, title: String, pages: Vec<PreferencePage>) -> DialogRequest { DialogRequest::Preferences { id: id, title: title, pages: pages, checked: false } }
+pub fn font(id: String, title: String, initial: String) -> DialogRequest { DialogRequest::Font { id, title, initial } }
+pub fn date(id: String, title: String, initial: String, mode: DateMode, min: String, max: String) -> DialogRequest { DialogRequest::Date { id, title, initial, mode, min, max } }
+pub fn preferences(id: String, title: String, pages: Vec<PreferencePage>) -> DialogRequest { DialogRequest::Preferences { id, title, pages, checked: false } }
 /// A form of `fields` whose accept button reads `accept`.
-pub fn form(id: String, title: String, fields: Vec<PreferenceField>, accept: String) -> DialogRequest { DialogRequest::Form { id: id, title: title, fields: fields, accept: accept } }
-pub fn wizard(id: String, title: String, pages: Vec<WizardPage>) -> DialogRequest { DialogRequest::Wizard { id: id, title: title, pages: pages, checked: false } }
+pub fn form(id: String, title: String, fields: Vec<PreferenceField>, accept: String) -> DialogRequest { DialogRequest::Form { id, title, fields, accept } }
+pub fn wizard(id: String, title: String, pages: Vec<WizardPage>) -> DialogRequest { DialogRequest::Wizard { id, title, pages, checked: false } }
 
 /// `req` (preferences or a wizard) asking the application before a step
 /// takes effect: Apply, OK, Next or Finish sends `UiMsg::DialogCheck(id,
@@ -429,8 +428,8 @@ pub fn wizard(id: String, title: String, pages: Vec<WizardPage>) -> DialogReques
 /// Cancel) abandons the wait, reported as `UiMsg::DialogCheckStopped`.
 pub fn checked(req: DialogRequest) -> DialogRequest {
     match req {
-        DialogRequest::Preferences { id, title, pages, .. } => DialogRequest::Preferences { id: id, title: title, pages: pages, checked: true }
-        DialogRequest::Wizard { id, title, pages, .. } => DialogRequest::Wizard { id: id, title: title, pages: pages, checked: true }
+        DialogRequest::Preferences { id, title, pages, .. } => DialogRequest::Preferences { id, title, pages, checked: true }
+        DialogRequest::Wizard { id, title, pages, .. } => DialogRequest::Wizard { id, title, pages, checked: true }
         _ => req
     }
 }

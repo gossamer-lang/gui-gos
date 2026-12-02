@@ -3,14 +3,16 @@
 // request names over its own text (`editing::search`), selects the result
 // with `Effect::SelectText`, and records the count with `FindBar::found`.
 
-use crate::editing::search::SearchOptions
-use crate::localization
-use crate::localization::tr
-use crate::render::icons::Icon
-use crate::widgets::Widget
-use crate::widgets::completion::{Completion, CompletionItem, MatchMode}
-use crate::widgets::cx::UiMsg
-use crate::widgets::textinput::{InputKind, TextInput}
+use {
+    crate::editing::search::SearchOptions
+    crate::localization
+    crate::localization::tr
+    crate::render::icons::Icon
+    crate::widgets::Widget
+    crate::widgets::completion::{Completion, CompletionItem, MatchMode}
+    crate::widgets::cx::UiMsg
+    crate::widgets::textinput::{InputKind, TextInput}
+}
 
 // The searches a bar remembers, newest first.
 const HISTORY: i64 = 20
@@ -55,7 +57,7 @@ pub struct FindBar {
 impl FindBar {
     /// A closed bar whose controls use ids beginning with `id`.
     pub fn new(id: String) -> FindBar {
-        FindBar { id: id, open: false, replacing: false, query: "", replacement: "", options: SearchOptions::default(), count: 0, current: -1, history: #[] }
+        FindBar { id, open: false, replacing: false, query: "", replacement: "", options: SearchOptions::default(), count: 0, current: -1, history: #[] }
     }
 
     /// Opens the bar, with the replacement row when `replacing`.
@@ -95,7 +97,7 @@ impl FindBar {
             return tr("No matches")
         }
         if self.current < 0 {
-            return localization::message("find", if self.count == 1 { "{count} match" } else { "{count} matches" }, self.count, Map::new())
+            return localization::message("find", if self.count == 1 { "{count} match" } else { "{count} matches" }, self.count, {})
         }
         localization::message("find", "{current} of {count}", self.count, { "current": f"{self.current + 1}" })
     }

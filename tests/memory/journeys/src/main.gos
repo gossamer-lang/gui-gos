@@ -6,12 +6,13 @@
 //
 //     gos run . -- windows 200
 
-use std::{env, errors, fs, path, process}
-
-use gui
-use gui::{Effect, TabItem, UiMsg, Widget}
-use gui::widgets::{menus, tabs}
-use windowing
+use {
+    std::{env, errors, fs, path, process}
+    gui
+    gui::{Effect, TabItem, UiMsg, Widget}
+    gui::widgets::{menus, tabs}
+    windowing
+}
 
 const WARMUP: i64 = 10
 
@@ -137,7 +138,7 @@ fn tabs_update(m: TabsModel, msg: UiMsg) -> TabsModel {
 
 fn tabs_strip(m: TabsModel, window: String) -> Widget {
     let mut items = #[]
-    let mut pages: Map<String, Widget> = Map::new()
+    let mut pages: Map<String, Widget> = {}
     let mut active = ""
     for key in #["one", "two"] {
         if m.windows.get(key).unwrap_or("main") != window { continue }
@@ -145,13 +146,13 @@ fn tabs_strip(m: TabsModel, window: String) -> Widget {
         pages[key] = Widget::text_area(f"editor-{key}", f"text of {key}", 4)
         if active.is_empty() { active = key }
     }
-    Widget::Tabs(tabs::Tabs { id: f"tabs:{window}", items: items, active: active, content: pages.get(active).unwrap_or(Widget::Empty), pages: pages, workspace: "journey", add_button: false, detachable: true, joined: false })
+    Widget::Tabs(tabs::Tabs { id: f"tabs:{window}", items, active, content: pages.get(active).unwrap_or(Widget::Empty), pages, workspace: "journey", add_button: false, detachable: true, joined: false })
 }
 
 fn tabs_view(m: TabsModel) -> Widget { tabs_strip(m, "main") }
 
 fn tabs_journey(n: i64) -> Result<(), errors::Error> {
-    let mut s = gui::application("Tabs journey", "dev.gossamer.gui-journey-tabs", || TabsModel { windows: Map::new() }, tabs_update, tabs_view).windows(tabs_strip).size(400, 240).start()?
+    let mut s = gui::application("Tabs journey", "dev.gossamer.gui-journey-tabs", || TabsModel { windows: {} }, tabs_update, tabs_view).windows(tabs_strip).size(400, 240).start()?
     for i in 0..(WARMUP + n) {
         if i == WARMUP { report("tabs", "warm", i) }
         s.emit(UiMsg::TabDetached("tabs:main", "two", 40, 40))

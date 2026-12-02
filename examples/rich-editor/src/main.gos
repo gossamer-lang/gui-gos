@@ -1,15 +1,24 @@
 // A structured editor with a selectable accessible preview. Import/export runs
 // on the shared worker; editing and formatting use one native document history.
-use std::{env, errors, time, fs, path, process}
-use gui
-use gui::{CrossAlign, Effect, MainAlign, UiMsg, Widget}
-use gui::dialogs::request
-use gui::rich::{Document, Format, Kind, Mark, Edit, Selection, Position}
-use gui::services::work::{Work, Operation, Outcome}
+use {
+    std::{env, errors, time, fs, path, process}
+    gui
+    gui::{CrossAlign, Effect, MainAlign, UiMsg, Widget}
+    gui::dialogs::request
+    gui::rich::{Document, Format, Kind, Mark, Edit, Selection, Position}
+    gui::services::work::{Work, Operation, Outcome}
+}
 
 const SAMPLE: String = "# Notes\n\nChoose a paragraph to edit. **Bold**, *emphasis* and [links](https://example.org) retain their styles.\n\n- First item\n- Second item\n\n> A quotation\n\n![Sample image](asset:sample)\n"
 struct Model { document: Document, block: i64, source: String, status: String, page: i64, asset: String, file: String, generation: i64 }
-fn init(document: Document) -> Model { let document = if document.id == 0 { Document::import(Format::Markdown, SAMPLE).unwrap() } else { document }; Model { document: document, block: document.outline(0, 1).unwrap()[0].block, source: SAMPLE, status: "Ready", page: 0, asset: "asset:sample", file: "", generation: 0 } }
+fn init(document: Document) -> Model { let document = if document.id == 0 { Document::import(Format::Markdown, SAMPLE).expect("the sample is valid Markdown") } else { document }; Model { document, block: first_block(document), source: SAMPLE, status: "Ready", page: 0, asset: "asset:sample", file: "", generation: 0 } }
+// The first block's id, or 0 when the document cannot answer its outline.
+fn first_block(document: Document) -> i64 {
+    match document.outline(0, 1) {
+        Ok(rows) if !rows.is_empty() => rows[0].block
+        _ => 0
+    }
+}
 fn choose_image(toolkit: bool) {
     let req = request::open_file("load-image", "Choose PNG", #[request::FileFilter { name: "PNG images", patterns: #["*.png"] }])
     gui::perform(Effect::OpenDialog(if toolkit { request::toolkit_file(req) } else { req }))
@@ -45,7 +54,7 @@ fn update(m: Model, msg: UiMsg) -> Model {
                 "bold" | "italic" | "underline" | "strike" => {
                     let mark = match id { "bold" => Mark::Strong, "italic" => Mark::Emphasis, "underline" => Mark::Underline, _ => Mark::Strike }
                     let enabled = !match id { "bold" => info.marks.strong, "italic" => info.marks.emphasis, "underline" => info.marks.underline, _ => info.marks.strike }
-                    result = apply(n.document, #[Edit::SetMark { block: n.block, start: start, end: end, mark: mark, enabled: enabled }])
+                    result = apply(n.document, #[Edit::SetMark { block: n.block, start, end, mark, enabled }])
                 }
                 "heading" | "paragraph" => result = apply(n.document, #[Edit::SetKind { block: n.block, kind: if id == "heading" { Kind::Heading(2) } else { Kind::Paragraph } }])
                 "list" => result = n.document.wrap(Kind::List(None))
@@ -55,7 +64,7 @@ fn update(m: Model, msg: UiMsg) -> Model {
                 "undo" => result = n.document.undo()
                 "redo" => result = n.document.redo()
                 "previous" => n.page = (n.page - 16).max(0)
-                "next" => if n.document.outline(n.page + 16, 1).unwrap().len()>0 { n.page += 16 }
+                "next" => if n.document.outline(n.page + 16, 1).map(|rows| !rows.is_empty()).unwrap_or(false) { n.page += 16 }
                 "import-md" | "import-html" => {
                     gui::perform(Effect::StartWork(Work::new("rich-import", 1, info.revision, Operation::ImportRich(if id == "import-md" { Format::Markdown } else { Format::Html }, n.source))))
                     n.status = "Importing"
@@ -65,7 +74,16 @@ fn update(m: Model, msg: UiMsg) -> Model {
                     n.status = "Exporting"
                 }
                 "load-image" => choose_image(false)
-                _ => for row in n.document.outline(n.page, 16).unwrap() { if id == f"block:{row.block}" { n.document.select(Selection { anchor: Position { block: row.block, byte: 0 }, caret: Position { block: row.block, byte: 0 } }).unwrap(); n.block = row.block; gui::perform(Effect::Focus("editor")) } }
+                _ => match n.document.outline(n.page, 16) {
+                    Ok(rows) => for row in rows {
+                        if id == f"block:{row.block}" {
+                            if let Err(why) = n.document.select(Selection { anchor: Position { block: row.block, byte: 0 }, caret: Position { block: row.block, byte: 0 } }) { result = Err(why) }
+                            n.block = row.block
+                            gui::perform(Effect::Focus("editor"))
+                        }
+                    }
+                    Err(why) => result = Err(why)
+                }
             }
             if let Err(why) = result { n.status = f"Could not edit: {why}" }
             n.generation += 1
@@ -99,13 +117,25 @@ fn update(m: Model, msg: UiMsg) -> Model {
 }
 fn view(m: Model) -> Widget {
     let mut outline = #[]
-    for row in m.document.outline(m.page, 16).unwrap() { outline.push(Widget::button(f"block:{row.block}", if row.label.is_empty() { "Empty paragraph" } else { row.label })) }
-    let mut field = m.document.input(m.block, "editor").unwrap()
-    field.label = "Edit selected block"
-    let preview = m.document.preview("preview", m.page, 16).unwrap()
+    match m.document.outline(m.page, 16) {
+        Ok(rows) => for row in rows { outline.push(Widget::button(f"block:{row.block}", if row.label.is_empty() { "Empty paragraph" } else { row.label })) }
+        Err(why) => outline.push(Widget::label(f"Outline unavailable: {why}"))
+    }
+    let editor = match m.document.input(m.block, "editor") {
+        Ok(field) => {
+            let mut field = field
+            field.label = "Edit selected block"
+            Widget::input(field).height(160)
+        }
+        Err(why) => Widget::label(f"Editor unavailable: {why}")
+    }
+    let preview = match m.document.preview("preview", m.page, 16) {
+        Ok(preview) => preview
+        Err(why) => Widget::label(f"Preview unavailable: {why}")
+    }
     Widget::flex(gui::Axis::Vertical, #[
         Widget::flow(#[Widget::button("bold", "Bold"), Widget::button("italic", "Italic"), Widget::button("underline", "Underline"), Widget::button("strike", "Strike"), Widget::button("heading", "Heading"), Widget::button("paragraph", "Paragraph"), Widget::button("list", "List"), Widget::button("quote", "Quote"), Widget::button("split", "Split"), Widget::button("indent", "Indent"), Widget::button("outdent", "Outdent"), Widget::button("undo", "Undo").disabled(!m.document.info().map(|info| info.can_undo).unwrap_or(false)), Widget::button("redo", "Redo").disabled(!m.document.info().map(|info| info.can_redo).unwrap_or(false))], 6)
-        Widget::row(#[Widget::scroll("outline", Widget::column(outline, 4)).width(220), Widget::flex(gui::Axis::Vertical, #[Widget::input(field).height(160), Widget::scroll("preview-scroll", preview).grow(1)], 8, MainAlign::Start, CrossAlign::Stretch).grow(1)], 8).grow(1)
+        Widget::row(#[Widget::scroll("outline", Widget::column(outline, 4)).width(220), Widget::flex(gui::Axis::Vertical, #[editor, Widget::scroll("preview-scroll", preview).grow(1)], 8, MainAlign::Start, CrossAlign::Stretch).grow(1)], 8).grow(1)
         Widget::row(#[Widget::button("previous", "Previous blocks"), Widget::button("next", "Next blocks"), Widget::label(m.status)], 8)
         Widget::input(gui::TextInput::new("source", m.source, "Markdown or supported HTML", gui::InputKind::Area)).height(140)
         Widget::row(#[Widget::button("import-md", "Replace from Markdown"), Widget::button("import-html", "Replace from HTML"), Widget::button("export-md", "Export Markdown"), Widget::button("export-html", "Export HTML")], 8)

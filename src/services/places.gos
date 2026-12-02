@@ -1,7 +1,6 @@
 // Persistent user places, independent of recent-location history. Missing paths
 // remain in the book until the user relinks or removes them.
-use std::{errors, fs, path}
-use std::encoding::json
+use {std::{errors, fs, path}, std::encoding::json}
 
 #[derive(PartialEq)]
 pub struct Place { pub id: String, pub location: String, pub label: String }
@@ -29,7 +28,7 @@ impl PlaceBook {
         let mut id = f"place-{self.next}"
         while self.entries.iter().any(|e| e.id == id) { self.next += 1; id = f"place-{self.next}" }
         self.next += 1
-        self.entries.push(Place { id: id, location: location, label: if label.trim().is_empty() { path::file_name(location).unwrap_or(location) } else { label.trim() } })
+        self.entries.push(Place { id, location, label: if label.trim().is_empty() { path::file_name(location).unwrap_or(location) } else { label.trim() } })
         Ok(id)
     }
     pub fn rename(&mut self, id: String, label: String) -> bool {
@@ -47,7 +46,7 @@ impl PlaceBook {
     pub fn remove(&mut self, id: String) { self.entries = self.entries.filter(|e| e.id != id) }
     pub fn move_to(&mut self, id: String, index: i64) -> bool {
         let Some(from) = self.entries.iter().position(|e| e.id == id) else { return false }
-        let item = self.entries.remove(from).unwrap()
+        let Ok(item) = self.entries.remove(from) else { return false }
         let _ = self.entries.insert(index.max(0).min(self.entries.len()), item)
         true
     }

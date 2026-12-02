@@ -2,12 +2,12 @@
 // native pseudo-terminal, and the widget that shows and drives one. A
 // terminal belongs to the session that opened it and closes with it.
 
-use std::{errors, unicode}
-use std::encoding::json
-
-use gui_engine
-
-use crate::editing::search::{SearchOptions, Searcher}
+use {
+    std::{errors, unicode}
+    std::encoding::json
+    gui_engine
+    crate::editing::search::{SearchOptions, Searcher}
+}
 
 // The most matches one search reports.
 const MATCH_LIMIT: i64 = 100_000
@@ -106,6 +106,10 @@ pub enum Event {
     PasteHeld(String)
     /// The terminal's view took keyboard focus, as a click on it gives it.
     Focused
+    /// The terminal's view gave keyboard focus to another control.
+    Unfocused
+    /// Whether text on the screen is selected, sent when that changes.
+    Selected(bool)
     /// What runs in front and where: the program name of the job in the
     /// terminal's foreground, empty while the program itself is in front
     /// (or where the system names no job), and the directory `cwd` reports.
@@ -346,7 +350,7 @@ impl Terminal {
     /// Opens a terminal in the running session.
     pub fn open(options: Options = Options { rows: 24, cols: 80, scrollback: 2_000, byte_limit: 67_108_864 }) -> Result<Terminal, errors::Error> {
         match call("open", 0, json::encode(options)?)? {
-            Answer::Id(id) => Ok(Terminal { id: id })
+            Answer::Id(id) => Ok(Terminal { id })
             _ => Err(errors::new("invalid terminal identity answer"))
         }
     }
@@ -573,7 +577,7 @@ impl Terminal {
 
     /// The widget showing this terminal.
     pub fn view(&self, id: String, label: String, rows: i64 = 24, cols: i64 = 80, font: String = "", font_size: f64 = 0.0, scheme: Option<Scheme> = None, options: Option<ViewOptions> = None) -> crate::Widget {
-        crate::Widget::Terminal(View { id: id, terminal: self.id, label: label, rows: rows, cols: cols, font: font, font_size: font_size, scheme: scheme, options: options.unwrap_or(ViewOptions::default()) })
+        crate::Widget::Terminal(View { id, terminal: self.id, label, rows, cols, font, font_size, scheme, options: options.unwrap_or(ViewOptions::default()) })
     }
 }
 

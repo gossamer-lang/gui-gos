@@ -1,11 +1,13 @@
 // One release ledger for Rust, four execution tiers, native probes and artifacts.
 // Usage: tools/release-gate.sh [OUT] [--profile portable|linux|native] [--group NAME] [--list]
 // A group runs one share of the steps, so hosts can divide a profile between them.
-use std::{env, errors, fs, os, path, process}
-use std::crypto::sha256
-use std::encoding::{json, toml}
-use std::process::{Command, Stdio}
-use std::time::Instant
+use {
+    std::{env, errors, fs, os, path, process}
+    std::crypto::sha256
+    std::encoding::{json, toml}
+    std::process::{Command, Stdio}
+    std::time::Instant
+}
 
 const PROJECTS: [String; 3] = ["gui-gos", "windowing-gos", "gui-engine-gos"]
 const EXCLUDED: [String; 9] = [
@@ -125,7 +127,7 @@ fn parse_options() -> Result<Options, errors::Error> {
     if profile != "portable" && profile != "linux" && profile != "native" {
         return Err(fail(f"unknown profile {profile}"))
     }
-    Ok(Options { out: out, profile: profile, group: group, list: list })
+    Ok(Options { out, profile, group, list })
 }
 
 fn absolute(p: String) -> Result<String, errors::Error> {
@@ -235,7 +237,7 @@ fn plan(gui: String, root: String, out: String, profile: String) -> Result<Vec<S
     // `setup` steps, so its ledger records the dependencies it checked.
     let mut group = SETUP
     let add = |name: String, cwd: String, command: Vec<String>, environment: BTreeMap<String, String>| {
-        steps.push(Step { name: name, group: group, cwd: cwd, command: command, env: environment })
+        steps.push(Step { name, group, cwd, command, env: environment })
     }
     let none = BTreeMap::new()
     let only = |key: String, value: String| {
@@ -479,9 +481,9 @@ fn gate() -> Result<i64, errors::Error> {
     toolchains.insert("rust", version_of("rustc", #["--version"]))
     toolchains.insert("cargo", version_of("cargo", #["--version"]))
     let mut ledger = Ledger {
-        toolchains: toolchains
+        toolchains
         rust_gate_toolchain: env::var("RUSTUP_TOOLCHAIN").unwrap_or("1.95.0")
-        revisions: revisions
+        revisions
         profile: options.profile
         group: options.group
         host: host()
@@ -509,7 +511,7 @@ fn gate() -> Result<i64, errors::Error> {
             command: step.command
             env: step.env
             exit_code: code
-            seconds: seconds
+            seconds
             log: f"steps/{label}.txt"
             log_sha256: sha256::hex(fs::read(log)?)
         }

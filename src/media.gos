@@ -5,12 +5,7 @@
 // folds their messages back into the player. State changes and progress
 // arrive as `UiMsg::Media(player, status)`.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
-
-use crate::{UiMsg, Widget}
+use {std::errors, std::encoding::json, gui_engine, crate::{UiMsg, Widget}}
 
 /// Where a player's sound goes.
 #[derive(PartialEq, Eq)]
@@ -89,7 +84,7 @@ pub fn clock(ms: i64) -> String {
 impl Player {
     pub fn open(output: AudioOutput = AudioOutput::System) -> Result<Player, errors::Error> {
         match call("open", 0, json::encode(output)?)? {
-            Answer::Id(id) => Ok(Player { id: id })
+            Answer::Id(id) => Ok(Player { id })
             _ => Err(errors::new("invalid media answer"))
         }
     }
@@ -129,7 +124,7 @@ impl Player {
 
     /// The video surface.
     pub fn view(&self, id: String, label: String, width: i64 = 640, height: i64 = 360) -> Widget {
-        Widget::Media(View { id: id, player: self.id, label: label, width: width, height: height })
+        Widget::Media(View { id, player: self.id, label, width, height })
     }
 
     /// Transport controls named `{prefix}:play`, `{prefix}:seek`,
