@@ -2,11 +2,12 @@
 // whose ends are grapheme cluster boundaries, so a query never matches part
 // of a combined character. Matches are found left to right without overlap.
 
-use std::regex
-
-use crate::editing::word_boundaries
-use crate::text::folding::{FoldedText, folded_chars}
-use crate::text::offsets::{ByteOffset, ByteRange}
+use {
+    std::regex
+    crate::editing::word_boundaries
+    crate::text::folding::{FoldedText, folded_chars}
+    crate::text::offsets::{ByteOffset, ByteRange}
+}
 
 /// How a query is compared with the text.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -51,12 +52,12 @@ impl Searcher {
     pub fn new(query: String, options: SearchOptions) -> Result<Searcher, String> {
         if options.regex && !query.is_empty() {
             return match regex::new(pattern_source(query, options)) {
-                Ok(p) => Ok(Searcher { options: options, pattern: Some(p), wanted: #[] })
+                Ok(p) => Ok(Searcher { options, pattern: Some(p), wanted: #[] })
                 Err(e) => Err(e.message())
             }
         }
         let wanted = if options.match_case { query.chars().collect() } else { folded_chars(query) }
-        Ok(Searcher { options: options, pattern: None, wanted: wanted })
+        Ok(Searcher { options, pattern: None, wanted })
     }
 
     /// The non-overlapping matches in `text`, at most `limit` of them (0 for

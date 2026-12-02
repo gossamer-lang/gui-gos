@@ -2,14 +2,16 @@
 // gui-gos in one window. Every control is wired to something it changes, and
 // the collections show twenty files as a list, a table, an icon grid and a
 // folder tree.
-use std::{env, errors, fs, path, process}
-use gui
-use gui::{Command, Effect, Icon, TabItem, UiMsg, Widget}
-use gui::dialogs::request
-use gui::widgets::{completion, menus, tabs}
-use gui::widgets::navigation::{Destination, breadcrumb, sidebar, disclosure, toolbar, status_bar}
-use gui::widgets::collections::{Collection, Column, Row, ViewMode}
-use gui::widgets::textinput::{InputKind, TextInput}
+use {
+    std::{env, errors, fs, path, process}
+    gui
+    gui::{Command, Effect, Icon, TabItem, UiMsg, Widget}
+    gui::dialogs::request
+    gui::widgets::{completion, menus, tabs}
+    gui::widgets::navigation::{Destination, breadcrumb, sidebar, disclosure, toolbar, status_bar}
+    gui::widgets::collections::{Collection, Column, Row, ViewMode}
+    gui::widgets::textinput::{InputKind, TextInput}
+}
 
 struct Model {
     page: String
@@ -27,7 +29,7 @@ struct Model {
     selected: String
     collapsed: Vec<String>
     color: gui::ColorPicker
-    date: String
+    date: gui::Date
     clock: String
     duration: String
     rtl: bool
@@ -47,7 +49,7 @@ fn init() -> Model {
         page: "controls", name: "", port: "8080", text_size: "medium", view_mode: "list", accepted: false
         messages: true, mentions: true, reminders: false, volume: 60.0, muted: false, controls_enabled: false
         selected: "documents", collapsed: #[], color: gui::ColorPicker::new("color", gui::Color::rgba(30, 120, 200, 160))
-        date: "2026-10-18", clock: "12:30:00", duration: "1:00:00", rtl: false, mailbox: "inbox", advanced: false, auto_update: true
+        date: gui::Date { year: 2026, month: 10, day: 18 }, clock: "12:30:00", duration: "1:00:00", rtl: false, mailbox: "inbox", advanced: false, auto_update: true
         status: "Ready", theme: "system", density: "normal", scale: "display", text: "1"
     }
 }
@@ -64,7 +66,7 @@ struct FileItem {
 }
 
 fn file(key: String, name: String, kind: String, size: String, depth: i64, icon: Icon) -> FileItem {
-    FileItem { key: key, name: name, kind: kind, size: size, depth: depth, icon: icon }
+    FileItem { key, name, kind, size, depth, icon }
 }
 
 fn files() -> Vec<FileItem> {
@@ -251,7 +253,7 @@ fn update(m: Model, msg: UiMsg) -> Model {
             _ => ()
         }
         UiMsg::ValueChanged(id, value) => if id == "volume" || id == "volume-number" { n.volume = value; n.muted = false }
-        UiMsg::DateChanged(id, value) => match id { "date" | "calendar" => n.date = value, "clock" => n.clock = value, "duration" => n.duration = value, _ => () }
+        UiMsg::DateChanged(id, value) => match id { "date" | "calendar" => if let Some(date) = gui::Date::parse(value) { n.date = date }, "clock" => n.clock = value, "duration" => n.duration = value, _ => () }
         UiMsg::Chosen(id, key) => {
             if id.starts_with("appearance:") { n = appearance(n, id, key) }
             if id == "text-size" || id == "text-size-radio" { n.text_size = key }
@@ -404,8 +406,8 @@ fn drag_card() -> Widget {
 }
 
 fn pickers(m: Model) -> Widget {
-    let fields = Widget::form(#[("Date", Widget::date_field("date", m.date)), ("Time", Widget::time_field("clock", m.clock)), ("Duration", Widget::duration_field("duration", m.duration))]).max_width(560)
-    Widget::scroll("pickers-scroll", Widget::column(#[Widget::title("Date, time and color"), fields, Widget::Calendar(gui::Calendar::new("calendar", gui::Date::parse(m.date).unwrap())), Widget::heading("Color"), m.color.view()], 12).padding(16))
+    let fields = Widget::form(#[("Date", Widget::date_field("date", m.date.iso())), ("Time", Widget::time_field("clock", m.clock)), ("Duration", Widget::duration_field("duration", m.duration))]).max_width(560)
+    Widget::scroll("pickers-scroll", Widget::column(#[Widget::title("Date, time and color"), fields, Widget::Calendar(gui::Calendar::new("calendar", m.date)), Widget::heading("Color"), m.color.view()], 12).padding(16))
 }
 
 fn mailbox_name(key: String) -> String {
@@ -440,7 +442,7 @@ fn navigation(m: Model) -> Widget {
 fn view(m: Model) -> Widget {
     let pages = { "controls": controls(m), "collections": collections(m), "dialogs": dialogs(), "pickers": pickers(m), "navigation": navigation(m) }
     let items = #[TabItem::new("controls", "Controls").closable(false), TabItem::new("collections", "Collections").closable(false), TabItem::new("dialogs", "Dialogs").closable(false), TabItem::new("pickers", "Date and color").closable(false), TabItem::new("navigation", "Navigation").closable(false)]
-    let host = tabs::Tabs { id: "pages", items: items, active: m.page, content: pages.get(m.page).unwrap_or(Widget::Empty), pages: pages, workspace: "", add_button: false, detachable: false, joined: false }
+    let host = tabs::Tabs { id: "pages", items, active: m.page, content: pages.get(m.page).unwrap_or(Widget::Empty), pages, workspace: "", add_button: false, detachable: false, joined: false }
     let menu = Widget::menu_bar("menu", #[menus::Menu::new("&View", #[menus::item("gallery.reset"), menus::item("gui.toggle-theme"), menus::item("gui.inspector")]), menus::Menu::new("&Help", #[menus::item("gallery.about")])])
     Widget::column(#[menu, Widget::Tabs(host).grow(1), Widget::muted(m.status).padding(8)], 0)
 }

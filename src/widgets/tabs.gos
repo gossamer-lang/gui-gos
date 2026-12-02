@@ -9,13 +9,15 @@
 // same shortcuts, menus, and palette entries work in every tabbed window.
 
 
-use crate::accessibility::{AccessNode, Role}
-use crate::commands::Command
-use crate::render::icons::Icon
-use crate::style::Theme
-use crate::widgets::Widget
-use crate::widgets::cx::Node
-use crate::widgets::state::StateStore
+use {
+    crate::accessibility::{AccessNode, Role}
+    crate::commands::Command
+    crate::render::icons::Icon
+    crate::style::Theme
+    crate::widgets::Widget
+    crate::widgets::cx::Node
+    crate::widgets::state::StateStore
+}
 
 /// One tab: a stable key, what the strip shows for it, and what it allows.
 #[derive(PartialEq)]
@@ -39,7 +41,7 @@ pub struct TabItem {
 
 impl TabItem {
     pub fn new(key: String, title: String) -> TabItem {
-        TabItem { key: key, title: title, icon: None, tooltip: String::new(), dirty: false, busy: false, attention: false, pinned: false, closable: true }
+        TabItem { key, title, icon: None, tooltip: String::new(), dirty: false, busy: false, attention: false, pinned: false, closable: true }
     }
 
     /// Marks the tab for the user, as when its program rings the bell.

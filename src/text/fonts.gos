@@ -1,8 +1,6 @@
 // Which fonts text may use; the toolkit keeps the font registry.
 
-use std::errors
-
-use gui_engine
+use {std::errors, gui_engine}
 
 /// Lets text fall back to installed fonts (the default), or keeps it to the
 /// fonts bundled with the toolkit, as reproducible screenshots need.

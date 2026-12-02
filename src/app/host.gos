@@ -3,22 +3,21 @@
 // that window's views, so the tree one view old can still call back while
 // the next is built; one registered outside a view stays registered.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
-
-use crate::app::wire
-
-use crate::editing::Validity
-use crate::geometry::{Constraints, Size}
-use crate::render::display::DrawOp
-use crate::style::Theme
-use crate::widgets::CustomInput
-use crate::widgets::collections::Row
-use crate::widgets::completion::CompletionItem
-use crate::widgets::cx::UiMsg
-use crate::widgets::Widget
+use {
+    std::errors
+    std::encoding::json
+    gui_engine
+    crate::app::wire
+    crate::editing::Validity
+    crate::geometry::{Constraints, Size}
+    crate::render::display::DrawOp
+    crate::style::Theme
+    crate::widgets::CustomInput
+    crate::widgets::collections::Row
+    crate::widgets::completion::CompletionItem
+    crate::widgets::cx::UiMsg
+    crate::widgets::Widget
+}
 
 // Registrations by window key and that window's view count.
 static mut VIEWS: Map<String, Vec<i64>> = {}

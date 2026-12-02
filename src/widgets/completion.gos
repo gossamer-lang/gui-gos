@@ -17,10 +17,11 @@
 //   closes without touching typed text; blur never accepts.
 // - No requests run while an input method is composing.
 
-use std::unicode
-
-use crate::accessibility::{AccessNode, Role}
-use crate::text::folding::{FoldedText, folded_chars}
+use {
+    std::unicode
+    crate::accessibility::{AccessNode, Role}
+    crate::text::folding::{FoldedText, folded_chars}
+}
 
 /// Detail text kept per item.
 pub const DOC_LIMIT: i64 = 2000
@@ -62,7 +63,7 @@ impl Default for CompletionItem {
 
 impl CompletionItem {
     pub fn new(key: String, label: String) -> CompletionItem {
-        CompletionItem { key: key, label: label, ..CompletionItem::default() }
+        CompletionItem { key, label, ..CompletionItem::default() }
     }
 
     pub fn with_detail(&self, detail: String) -> CompletionItem {

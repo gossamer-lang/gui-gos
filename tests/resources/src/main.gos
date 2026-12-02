@@ -1,8 +1,10 @@
-use std::{env, errors, fs, path, process, time}
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::services::work::{Work, Operation, Outcome}
-use gui::widgets::completion::{CompletionItem, MatchMode}
+use {
+    std::{env, errors, fs, path, process, time}
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::services::work::{Work, Operation, Outcome}
+    gui::widgets::completion::{CompletionItem, MatchMode}
+}
 
 #[derive(Default)]
 struct Model { status: String, progress: i64 }

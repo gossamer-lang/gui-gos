@@ -1,9 +1,11 @@
-use std::{env, errors, fs, path, process, time}
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::editing::document::{Document, Affinity, Record}
-use gui::services::work::{Work, Operation, Outcome}
-use windowing::{Key, Mods}
+use {
+    std::{env, errors, fs, path, process, time}
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::editing::document::{Document, Affinity, Record}
+    gui::services::work::{Work, Operation, Outcome}
+    windowing::{Key, Mods}
+}
 
 struct Model {
     document: Document

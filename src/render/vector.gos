@@ -240,7 +240,7 @@ impl Mask {
             coverage[k] = (v * 255.0 + 0.5) as% u8
             k += 1
         }
-        Mask { left: left, top: top, width: width, height: height, coverage: coverage }
+        Mask { left, top, width, height, coverage }
     }
 }
 

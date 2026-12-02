@@ -3,14 +3,15 @@
 // Down walks the objects aloud, arrows nudge them, Delete removes them and
 // Ctrl+Z undoes.
 
-use std::{env, errors, fs, path, process}
-
-use gui
-use gui::{CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
-use gui::dialogs::request
-use gui::print::{Event, PageSetup, PrintDocument}
-use gui::render::vector::Path
-use gui::scene::{Node, Scene, Shape, Transform}
+use {
+    std::{env, errors, fs, path, process}
+    gui
+    gui::{CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
+    gui::dialogs::request
+    gui::print::{Event, PageSetup, PrintDocument}
+    gui::render::vector::Path
+    gui::scene::{Node, Scene, Shape, Transform}
+}
 
 struct Model {
     scene: Scene
@@ -42,7 +43,7 @@ fn init() -> Model {
         Node::new("star", "Star", Shape::Path(star()), Transform::at(60.0, 150.0, 20.0), Some(gui::Color::rgb(200, 60, 60)))
         Node::new("caption", "Caption", Shape::Text { text: "Scene editor", size: 22.0 }, Transform::at(220.0, 160.0))
     ]
-    Model { scene: Scene::open(nodes).unwrap(), added: 0, status: "Ready" }
+    Model { scene: Scene::open(nodes).expect("the example has nothing to edit without its scene"), added: 0, status: "Ready" }
 }
 
 fn export_base() -> String {
@@ -63,14 +64,19 @@ fn export(m: Model, kind: String, file: String) -> Model {
             Err(why) => f"Failed: {why}"
         }
     } else {
-        let item = n.scene.print_item(600, 400).unwrap()
-        let document = PrintDocument::open(#[item], PageSetup::default()).unwrap()
-        n.status = match document.export_pdf("Scene", file) {
+        n.status = match export_pdf(n.scene, file) {
             Ok(_) => "Exporting PDF"
             Err(why) => f"Failed: {why}"
         }
     }
     n
+}
+
+fn export_pdf(scene: Scene, file: String) -> Result<(), errors::Error> {
+    let item = scene.print_item(600, 400)?
+    let document = PrintDocument::open(#[item], PageSetup::default())?
+    document.export_pdf("Scene", file)?
+    Ok(())
 }
 
 fn update(m: Model, msg: UiMsg) -> Model {
@@ -152,7 +158,7 @@ fn fixture() -> Result<(), errors::Error> {
     s.click("rect")?
     s.click("ellipse")?
     require(s.semantics(0).dump().contains("7 objects"), "adding shapes")?
-    let r = s.rect_of("canvas").unwrap()
+    let r = s.rect_of("canvas").ok_or(errors::new("the canvas has no layout"))?
     // Scene units are interface units; the offscreen display has a scale of 1.
     let at = |x: f64, y: f64| -> (i64, i64) { (r.x + x as% i64, r.y + y as% i64) }
     let sun_x, sun_y = at(515.0, 55.0)

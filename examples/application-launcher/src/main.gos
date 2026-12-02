@@ -6,15 +6,17 @@
 // proposals show. Recent launches rank first; launching never runs a shell.
 // `--fixture` drives a fixed catalog and records launches instead of
 // starting processes.
-use std::{env, errors}
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::services::apps
-use gui::services::apps::{AppEntry, AppHistory}
-use gui::widgets::completion
-use gui::widgets::completion::{Completion, CompletionItem, MatchMode}
-use gui::widgets::cx::TaskOutcome
-use gui::widgets::textinput::{InputKind, TextInput}
+use {
+    std::{env, errors}
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::services::apps
+    gui::services::apps::{AppEntry, AppHistory}
+    gui::widgets::completion
+    gui::widgets::completion::{Completion, CompletionItem, MatchMode}
+    gui::widgets::cx::TaskOutcome
+    gui::widgets::textinput::{InputKind, TextInput}
+}
 
 const APP_ID: String = "dev.gossamer.launcher"
 
@@ -38,7 +40,7 @@ struct Model {
 }
 
 fn fixture_entry(id: String, name: String, program: String) -> AppEntry {
-    AppEntry { id: id, name: name, generic_name: String::new(), comment: String::new(), icon: String::new(), keywords: #[], categories: #[], exec: #[program], terminal: false, source: String::new(), image: None }
+    AppEntry { id, name, generic_name: String::new(), comment: String::new(), icon: String::new(), keywords: #[], categories: #[], exec: #[program], terminal: false, source: String::new(), image: None }
 }
 
 fn fixture_catalog() -> Vec<AppEntry> {
@@ -57,7 +59,7 @@ fn init() -> Model {
         apps: if fixture { fixture_catalog() } else { #[] }
         loading: !fixture
         history: if fixture { AppHistory::default() } else { apps::load_history(APP_ID).unwrap_or(AppHistory::default()) }
-        query: "", waiting: None, submitted: None, error: "", fixture: fixture, launches: #[]
+        query: "", waiting: None, submitted: None, error: "", fixture, launches: #[]
     }
 }
 

@@ -1,9 +1,6 @@
 // Structured document handles. Small explicit reads copy into application storage;
 // import/export jobs use services::work for bounded background execution.
-use std::errors
-use std::encoding::json
-
-use gui_engine
+use {std::errors, std::encoding::json, gui_engine}
 
 #[derive(PartialEq, Eq)]
 pub enum Format { Markdown, Html }
@@ -27,7 +24,7 @@ pub enum Kind { Paragraph, Heading(i64), Code(String), Quote, List(Option<i64>),
 pub struct Block { pub id: i64, pub kind: Kind, pub text: String, pub spans: Vec<Span>, pub children: Vec<Block> }
 impl Block {
     pub fn paragraph(text: String) -> Block {
-        Block { id: 0, kind: Kind::Paragraph, text: text, spans: if text.is_empty() { #[] } else { #[Span { start: 0, end: text.byte_len(), marks: Marks::default(), image: None }] }, children: #[] }
+        Block { id: 0, kind: Kind::Paragraph, text, spans: if text.is_empty() { #[] } else { #[Span { start: 0, end: text.byte_len(), marks: Marks::default(), image: None }] }, children: #[] }
     }
 }
 #[derive(PartialEq)]

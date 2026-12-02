@@ -3,10 +3,7 @@
 // may grow from any goroutine; each keeps at most its capacity, dropping
 // its oldest points, and the window repaints as data arrives.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
+use {std::errors, std::encoding::json, gui_engine}
 
 /// How values map to an axis.
 #[derive(PartialEq)]
@@ -42,7 +39,7 @@ pub struct SeriesStyle {
 
 impl SeriesStyle {
     pub fn named(name: String, kind: Kind = Kind::Line, capacity: i64 = 100_000) -> SeriesStyle {
-        SeriesStyle { name: name, kind: kind, color: None, capacity: capacity }
+        SeriesStyle { name, kind, color: None, capacity }
     }
 }
 
@@ -56,7 +53,7 @@ pub struct Spec {
 
 impl Spec {
     pub fn titled(title: String, x: Axis = Axis { label: "", scale: Scale::Linear }, y: Axis = Axis { label: "", scale: Scale::Linear }) -> Spec {
-        Spec { title: title, x: x, y: y, legend: true }
+        Spec { title, x, y, legend: true }
     }
 }
 
@@ -115,7 +112,7 @@ fn done(answer: Result<Answer, errors::Error>) -> Result<(), errors::Error> {
 impl Chart {
     pub fn open(spec: Spec) -> Result<Chart, errors::Error> {
         match call("open", 0, json::encode(spec)?)? {
-            Answer::Id(id) => Ok(Chart { id: id })
+            Answer::Id(id) => Ok(Chart { id })
             _ => Err(errors::new("invalid chart answer"))
         }
     }
@@ -187,7 +184,7 @@ impl Chart {
 
     /// The widget showing the chart.
     pub fn view(&self, id: String, label: String, width: i64 = 600, height: i64 = 400) -> crate::Widget {
-        crate::Widget::Chart(View { id: id, chart: self.id, label: label, width: width, height: height })
+        crate::Widget::Chart(View { id, chart: self.id, label, width, height })
     }
 
     pub fn close(&self) {

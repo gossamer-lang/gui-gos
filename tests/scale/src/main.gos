@@ -2,13 +2,15 @@
 // time: a select and a searchable picker with 100,000 choices, driven by the
 // keyboard, and a sorted, filtered view of a million rows that new rows
 // arrive above. Each step prints its time; a wrong outcome fails the run.
-use std::{errors, time}
-use windowing::{Key, Mods}
-use gui
-use gui::{UiMsg, Widget}
-use gui::models::{ModelLog, SortFilter}
-use gui::widgets::collections::{Collection, Row}
-use gui::widgets::completion::CompletionItem
+use {
+    std::{errors, time}
+    windowing::{Key, Mods}
+    gui
+    gui::{UiMsg, Widget}
+    gui::models::{ModelLog, SortFilter}
+    gui::widgets::collections::{Collection, Row}
+    gui::widgets::completion::CompletionItem
+}
 
 struct Picks {
     tags: Vec<String>
@@ -80,7 +82,7 @@ fn million_rows() -> Result<(), errors::Error> {
         return Err(errors::new(f"the sorted, filtered view of a million rows is wrong: {view.count()} rows from {view.source_of(0)}"))
     }
     t = step("sort and filter a million rows", t)
-    let mut s = gui::application("Feed", "dev.gossamer.gui-scale-feed", || Feed { view: view, arrived: 0, log: ModelLog::new() }, feed_update, feed_view).size(420, 480).start()?
+    let mut s = gui::application("Feed", "dev.gossamer.gui-scale-feed", || Feed { view, arrived: 0, log: ModelLog::new() }, feed_update, feed_view).size(420, 480).start()?
     t = step("start with 666,666 rows", t)
     s.focus("feed")?
     s.press(Key::End, Mods::default())?

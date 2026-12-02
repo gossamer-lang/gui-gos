@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 - Gossamer 0.87.1
+
+- Terminal events add `Selected(bool)` and `Unfocused`.
+- A menu taller than its window scrolls instead of cutting off its last entries.
+- A webview gives each request its own id when several goroutines send at once.
+- The examples show a backend error in their window instead of stopping.
+- Builds on windowing-gos 0.4.6 and gui-engine-gos 0.7.0. Requires Gossamer 0.87.1.
+
 ## 0.5.3 - Gossamer 0.85.0
 
 - Builds on windowing-gos 0.4.3 and gui-engine-gos 0.6.3. Requires Gossamer 0.85.0.

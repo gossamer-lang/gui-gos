@@ -1,10 +1,7 @@
 // Hello world: a name field, a greeting command bound to Enter and a
 // button, a File menu with Quit, and an announced result.
 
-use std::errors
-use gui
-use gui::{Command, Effect, UiMsg, Widget}
-use gui::widgets::menus
+use {std::errors, gui, gui::{Command, Effect, UiMsg, Widget}, gui::widgets::menus}
 
 #[derive(PartialEq)]
 struct Model {

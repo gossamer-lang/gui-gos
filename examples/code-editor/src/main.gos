@@ -4,16 +4,17 @@
 // (files named after `--` open in tabs); `gos run . -- --fixture` runs the
 // scripted journey tools/check-examples.sh uses and prints its transcript.
 
-use std::{env, errors, fs, path, process, time}
-use std::encoding::json
-use gui
-
-use gui::{Command, Completion, CompletionItem, Effect, FindBar, FindRequest, MatchMode, Outcome, TabItem, TaskOutcome, UiMsg, Widget}
-use gui::dialogs::request
-use gui::editing::search
-use gui::services::work::{Work, Operation, Outcome as WorkOutcome}
-use gui::text::offsets::{ByteOffset, ByteRange}
-use gui::widgets::menus
+use {
+    std::{env, errors, fs, path, process, time}
+    std::encoding::json
+    gui
+    gui::{Command, Completion, CompletionItem, Effect, FindBar, FindRequest, MatchMode, Outcome, TabItem, TaskOutcome, UiMsg, Widget}
+    gui::dialogs::request
+    gui::editing::search
+    gui::services::work::{Work, Operation, Outcome as WorkOutcome}
+    gui::text::offsets::{ByteOffset, ByteRange}
+    gui::widgets::menus
+}
 
 struct Doc {
     window: String
@@ -75,7 +76,7 @@ fn restore(m: Model, records: Vec<gui::editing::document::Record>, metadata: Str
         return n
     }
     let meta = parsed.unwrap_or_else(|why| panic(f"{why}"))
-    let mut mapped: Map<String, i64 >= Map::new()
+    let mut mapped: Map<String, i64 >= {}
     for record in records { mapped[record.key] = record.document }
     let mut seen: Set<String >= #{}
     for doc in meta.docs {
@@ -89,12 +90,12 @@ fn restore(m: Model, records: Vec<gui::editing::document::Record>, metadata: Str
     let mut old_windows: Set<String >= #{}
     for doc in n.docs { doc.document.close(); doc.saving.close(); gui::perform(Effect::CancelWork(f"editor-{doc.key}")); if doc.window != "main" { old_windows.insert(doc.window) } }
     for window in old_windows { gui::perform(Effect::CloseWindow(window)) }
-    n.docs = #[]; n.carets = Map::new(); n.active_windows = meta.active_windows; n.next = meta.next; n.closing = #[]; n.quitting = false
+    n.docs = #[]; n.carets = {}; n.active_windows = meta.active_windows; n.next = meta.next; n.closing = #[]; n.quitting = false
     let mut windows: Set<String >= #{}
     for saved in meta.docs {
         let document = gui::editing::document::Document { id: mapped.get(saved.key).unwrap_or(0) }
         let info = document.info()
-        n.docs.push(Doc { window: saved.window, key: saved.key, path: saved.path, document: document, saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: info.revision, language: gui::text::syntax::language_for(saved.path), pending_saves: 0, loading: false, pinned: saved.pinned })
+        n.docs.push(Doc { window: saved.window, key: saved.key, path: saved.path, document, saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: info.revision, language: gui::text::syntax::language_for(saved.path), pending_saves: 0, loading: false, pinned: saved.pinned })
         n.carets[saved.key] = (info.anchor, info.caret)
         if saved.window != "main" { windows.insert(saved.window) }
     }
@@ -135,7 +136,7 @@ const APP_ID: String = "dev.gossamer.gui-code-editor"
 const KEYWORDS: [String; 24] = ["break", "comptime", "const", "continue", "defer", "else", "enum", "false", "fn", "for", "if", "impl", "let", "loop", "match", "mod", "mut", "pub", "return", "spawn", "struct", "true", "use", "while"]
 
 fn init(files: Vec<String>) -> Model {
-    let mut m = Model { window: "main", active_windows: Map::new(), closing_window: "", docs: #[], active: "", next: 1, closed: #[], closing: #[], quitting: false, status: "Ready", find: FindBar::new("find"), find_window: "main", carets: Map::new(), matches: #[], pending_find: None }
+    let mut m = Model { window: "main", active_windows: {}, closing_window: "", docs: #[], active: "", next: 1, closed: #[], closing: #[], quitting: false, status: "Ready", find: FindBar::new("find"), find_window: "main", carets: {}, matches: #[], pending_find: None }
     for file in files {
         m = open_path(m, file)
     }
@@ -158,7 +159,7 @@ fn new_doc(m: Model) -> Model {
     let mut n = m
     let key = f"doc{n.next}"
     n.next += 1
-    n.docs.push(Doc { window: n.window, key: key, path: "", document: gui::editing::document::Document::new(""), saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: 0, language: "gos", pending_saves: 0, loading: false, pinned: false })
+    n.docs.push(Doc { window: n.window, key, path: "", document: gui::editing::document::Document::new(""), saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: 0, language: "gos", pending_saves: 0, loading: false, pinned: false })
     n.active = key
     n.active_windows[n.window] = key
     gui::perform(Effect::FocusInWindow(n.window, f"editor-{key}"))
@@ -175,7 +176,7 @@ fn open_path(m: Model, file: String) -> Model {
     }
     let key = f"doc{n.next}"
     n.next += 1
-    n.docs.push(Doc { window: n.window, key: key, path: file, document: gui::editing::document::Document::new(""), saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: 0, language: gui::text::syntax::language_for(file), pending_saves: 0, loading: true, pinned: false })
+    n.docs.push(Doc { window: n.window, key, path: file, document: gui::editing::document::Document::new(""), saving: gui::editing::document::Document::default(), completions: completion_items(#[]), revision: 0, language: gui::text::syntax::language_for(file), pending_saves: 0, loading: true, pinned: false })
     n.active = key
     n.active_windows[n.window] = key
     gui::perform(Effect::StartWork(Work::new(f"editor-{key}", -1, 0, Operation::ReadDocument(file))))
@@ -850,7 +851,7 @@ fn view_window(model: Model, window: String) -> Widget {
         menus::Menu::new("&Help", #[menus::item("help.about")])
     ])
     let mut items = #[]
-    let mut pages: Map<String, Widget> = Map::new()
+    let mut pages: Map<String, Widget> = {}
     for d in m.docs {
         if d.window != window { continue }
         items.push(TabItem::new(d.key, d.title()).dirty(d.dirty()).busy(d.loading || d.pending_saves > 0).pinned(d.pinned).tooltip(d.path))

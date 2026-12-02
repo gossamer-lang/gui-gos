@@ -28,11 +28,11 @@ pub struct KeyStroke {
 
 impl KeyStroke {
     pub fn new(key: Key) -> KeyStroke {
-        KeyStroke { key: key, primary: false, ctrl: false, alt: false, shift: false, meta: false }
+        KeyStroke { key, primary: false, ctrl: false, alt: false, shift: false, meta: false }
     }
 
     pub fn primary(key: Key) -> KeyStroke {
-        KeyStroke { key: key, primary: true, ctrl: false, alt: false, shift: false, meta: false }
+        KeyStroke { key, primary: true, ctrl: false, alt: false, shift: false, meta: false }
     }
 
     pub fn with_shift(&self) -> KeyStroke {
@@ -112,7 +112,7 @@ impl Shortcut {
     }
 
     pub fn chord(strokes: Vec<KeyStroke>) -> Shortcut {
-        Shortcut { strokes: strokes }
+        Shortcut { strokes }
     }
 
     /// `Primary+key`.
@@ -152,7 +152,7 @@ impl Shortcut {
             }
             strokes.push(stroke)
         }
-        if strokes.is_empty() { None } else { Some(Shortcut { strokes: strokes }) }
+        if strokes.is_empty() { None } else { Some(Shortcut { strokes }) }
     }
 
     pub fn label(&self) -> String {

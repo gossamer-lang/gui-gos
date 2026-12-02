@@ -1,11 +1,13 @@
 // Shared color draft for a reusable picker and dialog. CSS edits retain invalid
 // or incomplete text without changing the last valid color. Values are sRGB.
-use std::math::{atan2, sqrt}
-use crate::accessibility::{AccessNode, Role}
-use crate::geometry::{Rect, Size}
-use crate::style::color::{Color, CssColor}
-use crate::widgets::Widget
-use crate::widgets::cx::UiMsg
+use {
+    std::math::{atan2, sqrt}
+    crate::accessibility::{AccessNode, Role}
+    crate::geometry::{Rect, Size}
+    crate::style::color::{Color, CssColor}
+    crate::widgets::Widget
+    crate::widgets::cx::UiMsg
+}
 
 #[derive(PartialEq)]
 pub struct ColorPicker {
@@ -20,7 +22,7 @@ pub struct ColorPicker {
 impl ColorPicker {
     pub fn new(id: String, value: Color) -> ColorPicker {
         let h, _, _ = value.hsv_parts()
-        ColorPicker { id: id, original: value, value: value, draft: value.css(), hue: h, alpha: true, error: "" }
+        ColorPicker { id, original: value, value, draft: value.css(), hue: h, alpha: true, error: "" }
     }
     /// Consumes child messages. Returns a changed valid color once; previews
     /// remain drafts until the caller explicitly commits or restores original.
@@ -136,7 +138,7 @@ fn hue_ring(side: i64, fade: Option<Color>) -> Vec<u8> {
             px[at + 3] = (cover * 255.0 + 0.5) as% u8
         }
     }
-    unsafe { if RINGS.len() >= 8 { RINGS = Map::new() } }
+    unsafe { if RINGS.len() >= 8 { RINGS = {} } }
     unsafe { RINGS[key] = px }
     px
 }

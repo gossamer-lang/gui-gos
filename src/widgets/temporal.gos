@@ -1,9 +1,11 @@
 // Gregorian dates and time editors. Civil dates are independent of a timezone;
 // conversion to an instant uses std::time's explicit DST gap/fold result.
-use std::time
-use crate::accessibility::{AccessNode, Role}
-use crate::widgets::cx::Node
-use crate::widgets::state::StateStore
+use {
+    std::time
+    crate::accessibility::{AccessNode, Role}
+    crate::widgets::cx::Node
+    crate::widgets::state::StateStore
+}
 
 #[derive(PartialEq, Eq)]
 pub struct Date { pub year: i64, pub month: i64, pub day: i64 }
@@ -21,7 +23,7 @@ fn pad(value: i64, width: i64) -> String {
 impl Date {
     pub fn new(year: i64, month: i64, day: i64) -> Option<Date> {
         if year < 1 || year > 9999 || day < 1 || day > month_days(year, month) { return None }
-        Some(Date { year: year, month: month, day: day })
+        Some(Date { year, month, day })
     }
     pub fn parse(text: String) -> Option<Date> {
         if text.byte_len() != 10 || text.substring(4, 5) != "-" || text.substring(7, 8) != "-" { return None }
@@ -48,13 +50,13 @@ impl Date {
         let mut left = target - (Date { year: lo, month: 1, day: 1 }).ordinal()
         let mut month = 1
         while left >= month_days(lo, month) { left -= month_days(lo, month); month += 1 }
-        Date { year: lo, month: month, day: left + 1 }
+        Date { year: lo, month, day: left + 1 }
     }
     pub fn add_months(&self, months: i64) -> Date {
         let index = ((self.year - 1) * 12 + self.month - 1 + months.max(-120_000).min(120_000)).max(0).min(119_987)
         let year = index / 12 + 1
         let month = index % 12 + 1
-        Date { year: year, month: month, day: self.day.min(month_days(year, month)) }
+        Date { year, month, day: self.day.min(month_days(year, month)) }
     }
 }
 
@@ -114,7 +116,7 @@ pub struct Calendar {
 }
 impl Calendar {
     pub fn new(id: String, value: Date) -> Calendar {
-        Calendar { id: id, value: value, min: Date { year: 1, month: 1, day: 1 }, max: Date { year: 9999, month: 12, day: 31 }, first_weekday: 0, label: crate::localization::tr("Date") }
+        Calendar { id, value, min: Date { year: 1, month: 1, day: 1 }, max: Date { year: 9999, month: 12, day: 31 }, first_weekday: 0, label: crate::localization::tr("Date") }
     }
     pub fn clamp(&self, date: Date) -> Date {
         if date.ordinal() < self.min.ordinal() { self.min } else if date.ordinal() > self.max.ordinal() { self.max } else { date }
@@ -168,7 +170,7 @@ pub struct TemporalEditor {
 }
 impl TemporalEditor {
     pub fn new(id: String, value: String, kind: TemporalKind) -> TemporalEditor {
-        TemporalEditor { id: id, value: value, kind: kind, min: "", max: "", label: crate::localization::tr("Date or time") }
+        TemporalEditor { id, value, kind, min: "", max: "", label: crate::localization::tr("Date or time") }
     }
     pub fn canonical(&self, text: String) -> Option<String> {
         let result = canonical(self.kind, text)?

@@ -1,8 +1,4 @@
-use std::encoding::json
-use gui_engine
-
-use crate::style::Theme
-use crate::style::color::Color
+use {std::encoding::json, gui_engine, crate::style::Theme, crate::style::color::Color}
 
 /// Lexical category for a source byte range.
 #[derive(PartialEq, Eq)]
@@ -48,7 +44,7 @@ pub struct Document {
 
 impl Document {
     pub fn empty(language: String) -> Document {
-        Document { text: "", language: language, lines: #[SourceLine { text: "", spans: #[], words: #[], incoming: 0, outgoing: 0 }], spans: #[], words: #[], scanned: 0, error: "" }
+        Document { text: "", language, lines: #[SourceLine { text: "", spans: #[], words: #[], incoming: 0, outgoing: 0 }], spans: #[], words: #[], scanned: 0, error: "" }
     }
 
     /// Bounded synchronous convenience for small documents. Application IO and

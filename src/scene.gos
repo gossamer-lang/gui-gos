@@ -4,12 +4,7 @@
 // with undo; every object is an accessible child of the canvas. Edits and
 // selection changes arrive as `UiMsg::Scene(id, info)`.
 
-use std::errors
-use std::encoding::json
-
-use gui_engine
-
-use crate::render::vector::Path
+use {std::errors, std::encoding::json, gui_engine, crate::render::vector::Path}
 
 /// What an object draws.
 pub enum Shape {
@@ -33,7 +28,7 @@ pub struct Transform {
 
 impl Transform {
     pub fn at(x: f64, y: f64, rotation: f64 = 0.0, scale: f64 = 1.0) -> Transform {
-        Transform { x: x, y: y, rotation: rotation, scale: scale }
+        Transform { x, y, rotation, scale }
     }
 }
 
@@ -54,7 +49,7 @@ pub struct Node {
 
 impl Node {
     pub fn new(id: String, label: String, shape: Shape, transform: Transform, fill: Option<crate::Color> = None) -> Node {
-        Node { id: id, label: label, shape: shape, transform: transform, fill: fill, stroke: None, opacity: 1.0, visible: true, locked: false }
+        Node { id, label, shape, transform, fill, stroke: None, opacity: 1.0, visible: true, locked: false }
     }
 }
 
@@ -114,7 +109,7 @@ fn info(answer: Result<Answer, errors::Error>) -> Result<Info, errors::Error> {
 impl Scene {
     pub fn open(nodes: Vec<Node>) -> Result<Scene, errors::Error> {
         match call("open", 0, json::encode(nodes)?)? {
-            Answer::Id(id) => Ok(Scene { id: id })
+            Answer::Id(id) => Ok(Scene { id })
             _ => Err(errors::new("invalid scene answer"))
         }
     }
@@ -194,7 +189,7 @@ impl Scene {
     }
 
     pub fn view(&self, id: String, label: String, width: i64 = 600, height: i64 = 400) -> crate::Widget {
-        crate::Widget::Scene(View { id: id, scene: self.id, label: label, width: width, height: height })
+        crate::Widget::Scene(View { id, scene: self.id, label, width, height })
     }
 
     pub fn close(&self) {

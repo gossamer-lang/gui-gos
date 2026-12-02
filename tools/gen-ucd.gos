@@ -146,7 +146,7 @@ fn script_ranges() -> (Vec<(i64, i64, i64)>, Vec<String>) {
 // PropertyValueAliases.txt, in the order of `names`.
 fn script_codes(names: Vec<String>) -> Vec<String> {
     let text = fs::read_to_string(f"{DATA}/PropertyValueAliases.txt").unwrap()
-    let mut codes: Map<String, String> = Map::new()
+    let mut codes: Map<String, String> = {}
     for raw in text.lines() {
         let line = match strings::split_once(raw, "#") {
             Some((before, _)) => before

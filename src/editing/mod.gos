@@ -5,12 +5,13 @@
 // outside the committed text until the platform commits it, and every
 // edit is a revisioned transaction recorded in a bounded undo history.
 
-use std::unicode
-
-use crate::services::clipboard
-use crate::text::layout::{grapheme_boundaries}
-use crate::text::offsets
-use crate::text::offsets::{ByteOffset, ScalarIndex}
+use {
+    std::unicode
+    crate::services::clipboard
+    crate::text::layout::{grapheme_boundaries}
+    crate::text::offsets
+    crate::text::offsets::{ByteOffset, ScalarIndex}
+}
 
 pub mod document
 

@@ -1,6 +1,4 @@
-use std::{errors, fs}
-use std::encoding::json
-use crate::style::color::Color
+use {std::{errors, fs}, std::encoding::json, crate::style::color::Color}
 
 #[derive(PartialEq)]
 pub struct Swatch { pub id: String, pub name: String, pub css: String }
@@ -34,7 +32,7 @@ impl ColorPalette {
         let mut id = f"color-{self.next}"
         while self.favorites.iter().any(|s| s.id == id) { self.next += 1; id = f"color-{self.next}" }
         self.next += 1
-        self.favorites.push(Swatch { id: id, name: name.trim(), css: css })
+        self.favorites.push(Swatch { id, name: name.trim(), css })
         Ok(id)
     }
     pub fn rename(&mut self, id: String, name: String) -> bool {

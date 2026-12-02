@@ -5,11 +5,13 @@
 // still pattern and the session schedules no frames.
 
 
-use crate::accessibility::{AccessNode, Role}
-use crate::localization::tr
-use crate::render::icons::Icon
-use crate::widgets::{Tone, Widget}
-use crate::widgets::cx::Node
+use {
+    crate::accessibility::{AccessNode, Role}
+    crate::localization::tr
+    crate::render::icons::Icon
+    crate::widgets::{Tone, Widget}
+    crate::widgets::cx::Node
+}
 
 /// Severity of a status, message, or banner.
 #[derive(PartialEq, Eq)]
@@ -42,27 +44,27 @@ pub enum Feedback {
 
 /// A progress bar; negative `value` is indeterminate.
 pub fn progress(id: String, value: f64) -> Widget {
-    Widget::Feedback(Feedback::Progress { id: id, value: value, label: String::new() })
+    Widget::Feedback(Feedback::Progress { id, value, label: String::new() })
 }
 
 pub fn spinner(id: String, label: String) -> Widget {
-    Widget::Feedback(Feedback::Spinner { id: id, label: label })
+    Widget::Feedback(Feedback::Spinner { id, label })
 }
 
 /// A colored dot with text; the level is also spoken in words.
 pub fn status(level: Level, text: String) -> Widget {
-    Widget::Feedback(Feedback::Status { level: level, text: text })
+    Widget::Feedback(Feedback::Status { level, text })
 }
 
 /// An inline message, e.g. under a form.
 pub fn message(id: String, level: Level, text: String) -> Widget {
-    Widget::Feedback(Feedback::Message { id: id, level: level, title: String::new(), text: text, actions: #[], dismissible: false, banner: false })
+    Widget::Feedback(Feedback::Message { id, level, title: String::new(), text, actions: #[], dismissible: false, banner: false })
 }
 
 /// A full-width banner with actions (`Click(id:action)`) and an optional
 /// dismiss button (`Click(id:dismiss)`).
 pub fn banner(id: String, level: Level, title: String, text: String, actions: Vec<(String, String)>, dismissible: bool) -> Widget {
-    Widget::Feedback(Feedback::Message { id: id, level: level, title: title, text: text, actions: actions, dismissible: dismissible, banner: true })
+    Widget::Feedback(Feedback::Message { id, level, title, text, actions, dismissible, banner: true })
 }
 
 /// How one `Toast` looks in `toast_layer`: a small banner with its action
@@ -88,7 +90,7 @@ pub struct Toast {
 
 impl Toast {
     pub fn new(id: String, text: String) -> Toast {
-        Toast { id: id, text: text, action: (String::new(), String::new()), duration: 5000 }
+        Toast { id, text, action: (String::new(), String::new()), duration: 5000 }
     }
 
     /// This toast with an action button.

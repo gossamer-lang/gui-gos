@@ -3,18 +3,17 @@
 // session applies the queue after each update, in order. Effects keep
 // `update` free of session handles, so it stays a testable function.
 
-use std::encoding::json
-
-use gui_engine
-
-use windowing
-
-use crate::commands::Command
-use crate::dialogs::request::DialogRequest
-use crate::services::desktop::Urgency
-use crate::style::{Density, ThemeKind}
-use crate::widgets::completion::CompletionItem
-use crate::widgets::menus::MenuItem
+use {
+    std::encoding::json
+    gui_engine
+    windowing
+    crate::commands::Command
+    crate::dialogs::request::DialogRequest
+    crate::services::desktop::Urgency
+    crate::style::{Density, ThemeKind}
+    crate::widgets::completion::CompletionItem
+    crate::widgets::menus::MenuItem
+}
 
 /// An edge of a display a window can dock along.
 #[derive(Debug, Default, PartialEq, Eq)]

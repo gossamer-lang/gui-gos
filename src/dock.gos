@@ -5,12 +5,7 @@
 // state as it moves between groups and windows. The layout itself lives on
 // the native side as its saved form, which is also what persists.
 
-use std::encoding::json
-use std::errors
-
-use gui_engine
-
-use crate::commands::Command
+use {std::encoding::json, std::errors, gui_engine, crate::commands::Command}
 
 /// Where a pane lands relative to a group.
 #[derive(PartialEq, Eq)]

@@ -4,13 +4,14 @@
 // Up and Down, M). Playback needs GStreamer 1.x; without it the player says
 // so. `media-player FILE` opens a file at start.
 
-use std::{env, errors, fs, path}
-use std::encoding::base64
-
-use gui
-use gui::{Axis, CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
-use gui::dialogs::request
-use gui::media::{AudioOutput, Player, State, Status}
+use {
+    std::{env, errors, fs, path}
+    std::encoding::base64
+    gui
+    gui::{Axis, CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
+    gui::dialogs::request
+    gui::media::{AudioOutput, Player, State, Status}
+}
 
 struct Model {
     player: Player
@@ -38,14 +39,21 @@ fn output() -> AudioOutput {
 }
 
 fn init() -> Model {
-    let player = Player::open(output()).unwrap()
+    let player = Player::open(output()).expect("the example has nothing to play without its player")
     let args = env::args()
     let file = args.iter().find(|a| !a.starts_with("--")).unwrap_or("")
-    let mut m = Model { player: player, file: file, status: describe(player.status().unwrap()) }
+    let mut m = Model { player, file, status: status_text(player) }
     if !file.is_empty() {
         m = load(m, file)
     }
     m
+}
+
+fn status_text(player: Player) -> String {
+    match player.status() {
+        Ok(status) => describe(status)
+        Err(why) => f"Player unavailable: {why}"
+    }
 }
 
 fn load(m: Model, file: String) -> Model {
@@ -73,7 +81,7 @@ fn choose(toolkit: bool) {
 fn update(m: Model, msg: UiMsg) -> Model {
     let mut n = m
     if n.player.handle("player", msg) {
-        n.status = describe(n.player.status().unwrap())
+        n.status = status_text(n.player)
         return n
     }
     match msg {

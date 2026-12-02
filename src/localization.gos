@@ -2,10 +2,7 @@
 // `{name}` and are replaced in one pass, so translated/user text is not code.
 // The pseudo-locale `qps-ploc` brackets every translated string, so a
 // journey shows any built-in text that does not pass through a catalog.
-use std::{errors, fs}
-use std::encoding::json
-
-use gui_engine
+use {std::{errors, fs}, std::encoding::json, gui_engine}
 
 #[derive(PartialEq)]
 pub struct Message { pub context: String, pub source: String, pub forms: Map<String, String> }
@@ -77,7 +74,7 @@ pub fn conventions(locale: String) -> Conventions {
     let parts = tag.split("-")
     let language = parts[0].to_lowercase()
     let region = if parts.len() > 1 { parts[1].to_uppercase() } else { String::new() }
-    let c = |decimal: String, group: String, order: String, sep: String, hour24: bool| Conventions { decimal: decimal, group: group, date_order: order, date_separator: sep, hour24: hour24 }
+    let c = |decimal: String, group: String, order: String, sep: String, hour24: bool| Conventions { decimal, group, date_order: order, date_separator: sep, hour24 }
     match language {
         "en" => match region {
             "US" | "" => c(".", ",", "mdy", "/", false)

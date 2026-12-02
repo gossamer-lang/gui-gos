@@ -25,9 +25,10 @@
 // background tasks, timers, focus, clipboard) is requested with
 // `gui::perform(Effect::...)`.
 
-use std::{env, errors, fs}
-
-use crate::{accessibility, app, commands, dialogs, editing, geometry, input, render, services, style, text, widgets}
+use {
+    std::{env, errors, fs}
+    crate::{accessibility, app, commands, dialogs, editing, geometry, input, render, services, style, text, widgets}
+}
 
 pub type Session = app::Session
 pub type ClosePolicy = app::ClosePolicy
@@ -113,7 +114,7 @@ pub type Settings = services::Settings
 pub type AppIcon = services::apps::AppIcon
 
 /// The toolkit version.
-pub const VERSION: String = "0.5.3"
+pub const VERSION: String = "0.6.0"
 
 
 /// The `gui.tab.*` commands a tabbed window offers, with their shortcuts.
@@ -173,16 +174,16 @@ pub struct App<M> {
 /// `name`, no extra commands, and windows that close when asked.
 pub fn application<M>(name: String, app_id: String, init: Fn() -> M, update: Fn(M, UiMsg) -> M, view: Fn(M) -> Widget) -> App<M> {
     App {
-        name: name
-        app_id: app_id
+        name
+        app_id
         title: name
         width: 800
         height: 600
         min_width: 0
         min_height: 0
-        init: init
-        update: update
-        view: view
+        init
+        update
+        view
         commands: |_m| #[]
         window_commands: None
         window_view: |_m, _k| Widget::Empty

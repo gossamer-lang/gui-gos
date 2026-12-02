@@ -4,13 +4,14 @@
 // with R. Decoding runs in the background and a newer file supersedes one
 // still loading. `image-viewer FILE` opens a file at start.
 
-use std::{env, errors, fs, path, process}
-use std::encoding::base64
-
-use gui
-use gui::{Axis, CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
-use gui::dialogs::request
-use gui::imageview::{State, Viewer, Zoom}
+use {
+    std::{env, errors, fs, path, process}
+    std::encoding::base64
+    gui
+    gui::{Axis, CrossAlign, Effect, MainAlign, Outcome, UiMsg, Widget}
+    gui::dialogs::request
+    gui::imageview::{State, Viewer, Zoom}
+}
 
 struct Model {
     viewer: Viewer
@@ -29,10 +30,10 @@ fn describe(state: State) -> String {
 }
 
 fn init() -> Model {
-    let viewer = Viewer::open().unwrap()
+    let viewer = Viewer::open().expect("the example has nothing to show without its viewer")
     let args = env::args()
     let file = args.iter().find(|a| !a.starts_with("--")).unwrap_or("")
-    let m = Model { viewer: viewer, file: file, status: "Open an image" }
+    let m = Model { viewer, file, status: "Open an image" }
     if file.is_empty() { m } else { load(m, file) }
 }
 

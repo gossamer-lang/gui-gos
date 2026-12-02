@@ -1,8 +1,10 @@
-use std::{env, errors, fs, path, process}
-use gui
-use gui::{UiMsg, Widget}
-use gui::dialogs::request
-use gui::style::color::Color
+use {
+    std::{env, errors, fs, path, process}
+    gui
+    gui::{UiMsg, Widget}
+    gui::dialogs::request
+    gui::style::color::Color
+}
 
 struct Model { color: gui::ColorPicker, date: String, time: String, duration: String, font: String, result: String, preview: Color, serving: bool }
 fn init() -> Model { Model { color: gui::ColorPicker::new("color", Color::rgba(20, 100, 180, 128)), date: "2026-10-18", time: "12:30:00", duration: "2:00:00", font: "DejaVu Sans|Regular|14", result: "", preview: Color::rgba(20, 100, 180, 128), serving: env::args().contains("--serve") } }

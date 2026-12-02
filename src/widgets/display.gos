@@ -1,15 +1,16 @@
 // display: widgets that present without taking values: labels (plain,
 // wrapping, selectable, links), spacers, separators, images, and icons.
 
-use crate::text::layout::TextAlign
-
-use crate::accessibility::{AccessNode, Role}
-use crate::editing::EditState
-use crate::style::TextRole
-use crate::style::color::Color
-use crate::text::layout::{TextAlign}
-use crate::widgets::Tone
-use crate::widgets::state::StateStore
+use {
+    crate::text::layout::TextAlign
+    crate::accessibility::{AccessNode, Role}
+    crate::editing::EditState
+    crate::style::TextRole
+    crate::style::color::Color
+    crate::text::layout::{TextAlign}
+    crate::widgets::Tone
+    crate::widgets::state::StateStore
+}
 
 /// Text in a typographic role.
 #[derive(PartialEq)]
@@ -31,7 +32,7 @@ pub struct Label {
 
 impl Label {
     pub fn new(text: String, role: TextRole) -> Label {
-        Label { id: String::new(), text: text, spans: #[], rich_document: 0, heading_level: 0, role: role, tone: Tone::Normal, wrap: false, align: TextAlign::Start, max_lines: 0, selectable: false, link: false }
+        Label { id: String::new(), text, spans: #[], rich_document: 0, heading_level: 0, role, tone: Tone::Normal, wrap: false, align: TextAlign::Start, max_lines: 0, selectable: false, link: false }
     }
 }
 

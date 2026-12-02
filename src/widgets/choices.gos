@@ -14,11 +14,13 @@
 // completion source (`TextInput::completion`, `TextInput::dropdown`).
 
 
-use crate::accessibility::{AccessNode, Role}
-use crate::widgets::completion
-use crate::widgets::completion::{CompletionItem, MatchMode, VISIBLE_ROWS}
-use crate::widgets::cx::Node
-use crate::widgets::state::{StateStore, WState}
+use {
+    crate::accessibility::{AccessNode, Role}
+    crate::widgets::completion
+    crate::widgets::completion::{CompletionItem, MatchMode, VISIBLE_ROWS}
+    crate::widgets::cx::Node
+    crate::widgets::state::{StateStore, WState}
+}
 
 /// A non-editable choice of one item.
 #[derive(PartialEq)]
@@ -183,7 +185,7 @@ pub fn choice_semantics(ch: Choice, node: Node, st: StateStore) -> Option<Access
             let mut n = AccessNode::control(Role::SearchField, p.id, crate::localization::tr("Command search"), "focus")
             let cs = st.choice_state(p.id)
             n.value = cs.filter
-            n.description = crate::localization::message("choices", "{count} commands", cs.items.len(), Map::new())
+            n.description = crate::localization::message("choices", "{count} commands", cs.items.len(), {})
             Some(n)
         }
     }

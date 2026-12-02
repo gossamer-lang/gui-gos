@@ -3,10 +3,12 @@
 // drawing stays testable as data and the renderer stays the only code
 // that touches pixels.
 
-use crate::geometry::Rect
-use crate::render::vector::Path
-use crate::style::color::Color
-use crate::text::layout::{TextStyle}
+use {
+    crate::geometry::Rect
+    crate::render::vector::Path
+    crate::style::color::Color
+    crate::text::layout::{TextStyle}
+}
 
 /// One drawing operation.
 #[derive(PartialEq)]

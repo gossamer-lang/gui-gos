@@ -4,10 +4,7 @@
 // files. Each call reports failure as a value; none blocks the UI thread
 // on anything slower than a local file.
 
-use gui_engine
-use std::{env, errors, fs, path, process}
-use std::encoding::json
-use windowing
+use {gui_engine, std::{env, errors, fs, path, process}, std::encoding::json, windowing}
 
 /// The directory an application keeps its settings in, created on demand:
 /// `$XDG_CONFIG_HOME/<app>` (default `~/.config/<app>`) on Linux and FreeBSD,
@@ -154,7 +151,7 @@ impl Default for Settings {
     fn default() -> Settings {
         Settings {
             version: 0
-            values: Map::new()
+            values: {}
         }
     }
 }
@@ -186,7 +183,7 @@ impl Settings {
     }
 
     pub fn set_list(&mut self, key: String, items: Vec<String>) {
-        self.values[key] = crate::app::wire::encoded(json::encode(StringList { items: items }))
+        self.values[key] = crate::app::wire::encoded(json::encode(StringList { items }))
     }
 }
 
@@ -214,7 +211,7 @@ pub fn settings_path(app_id: String, name: String) -> String {
 pub fn load_settings(file: String, version: i64, migrate: Fn(i64, Settings) -> Settings) -> Result<Settings, errors::Error> {
     let text = match fs::read_to_string(file) {
         Ok(t) => t
-        Err(_) => return Ok(Settings { version: version, values: Map::new() })
+        Err(_) => return Ok(Settings { version, values: {} })
     }
     let parsed = json::decode::<Settings>(text).map_err(|e| errors::wrap(e, f"reading settings {file}"))?
     if parsed.version > version {

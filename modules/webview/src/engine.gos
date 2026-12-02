@@ -3,9 +3,7 @@
 // schedules a GLib idle callback that drains them there. Signal handlers
 // receive the page (or download) id as their user data.
 
-use std::errors
-
-use crate::Runner
+use {std::errors, crate::Runner}
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 pub fn run(runner: Runner) -> Result<(), errors::Error> {
@@ -101,9 +99,9 @@ mod linux {
         let _ = drain(None)
         unsafe { g::gtk_main() }
         for (_, n) in unsafe { PAGES } { unsafe { g::gtk_widget_destroy(n.window) } }
-        unsafe { PAGES = Map::new() }
+        unsafe { PAGES = {} }
         for (_, p) in unsafe { PERMISSIONS } { unsafe { g::g_object_unref(p) } }
-        unsafe { PERMISSIONS = Map::new() }
+        unsafe { PERMISSIONS = {} }
         unsafe { CONTEXT = None }
         unsafe { g::g_object_unref(context) }
         unsafe { RUNNER = None }
@@ -115,8 +113,7 @@ mod linux {
     }
 
     fn c(text: String) -> Vec<u8> {
-        // SAFETY: the engine passes literal and URI text, which holds no NUL.
-        ffi::cstring(text).unwrap()
+        ffi::cstring(text).expect("the engine passes literal and URI text, which holds no NUL")
     }
 
     fn id_pointer(id: i64) -> Option<Ptr<Void>> {
@@ -241,7 +238,7 @@ mod linux {
         unsafe { g::webkit_settings_set_hardware_acceleration_policy(g::webkit_web_view_get_settings(view), ACCELERATION_NEVER) }
         unsafe { g::gtk_container_add(window, view) }
         unsafe { g::gtk_widget_show_all(window) }
-        unsafe { PAGES[id] = Native { view: view, window: window, snapshot_pending: false, buttons: 0, width: 800, height: 600, scale: 1.0 } }
+        unsafe { PAGES[id] = Native { view, window, snapshot_pending: false, buttons: 0, width: 800, height: 600, scale: 1.0 } }
         let data = id_pointer(id)
         unsafe {
             g::connect_int(view, c("load-changed"), load_changed, data, None, 0)
@@ -263,9 +260,9 @@ mod linux {
     fn load_changed(view: Ptr<Void>, event: i32, data: Option<Ptr<Void>>) {
         let page = id_of(data)
         let uri = g::text(unsafe { g::webkit_web_view_get_uri(view) })
-        if event == LOAD_STARTED { emit(Event::Started { page: page, uri: uri }) }
-        if event == LOAD_COMMITTED { emit(Event::Committed { page: page, uri: uri }) }
-        if event == LOAD_FINISHED { emit(Event::Finished { page: page, uri: uri }) }
+        if event == LOAD_STARTED { emit(Event::Started { page, uri }) }
+        if event == LOAD_COMMITTED { emit(Event::Committed { page, uri }) }
+        if event == LOAD_FINISHED { emit(Event::Finished { page, uri }) }
     }
 
     fn load_failed(_view: Ptr<Void>, _event: i32, uri: Option<Ptr<u8>>, error: Option<Ptr<g::Error>>, data: Option<Ptr<Void>>) -> i32 {
@@ -288,7 +285,7 @@ mod linux {
     fn history_changed(_list: Ptr<Void>, _added: Option<Ptr<Void>>, _removed: Option<Ptr<Void>>, data: Option<Ptr<Void>>) {
         let page = id_of(data)
         let Some(n) = unsafe { PAGES }.get(page) else { return }
-        emit(Event::History { page: page, back: unsafe { g::webkit_web_view_can_go_back(n.view) } != 0, forward: unsafe { g::webkit_web_view_can_go_forward(n.view) } != 0 })
+        emit(Event::History { page, back: unsafe { g::webkit_web_view_can_go_back(n.view) } != 0, forward: unsafe { g::webkit_web_view_can_go_forward(n.view) } != 0 })
     }
 
     fn process_terminated(_view: Ptr<Void>, reason: i32, data: Option<Ptr<Void>>) {
@@ -301,14 +298,14 @@ mod linux {
         let action = unsafe { g::webkit_navigation_policy_decision_get_navigation_action(decision) }
         let uri = g::text(unsafe { g::webkit_uri_request_get_uri(g::webkit_navigation_action_get_request(action)) })
         unsafe { g::webkit_policy_decision_ignore(decision) }
-        emit(Event::NewWindow { page: id_of(data), uri: uri })
+        emit(Event::NewWindow { page: id_of(data), uri })
         1
     }
 
     fn create_requested(_view: Ptr<Void>, action: Option<Ptr<Void>>, data: Option<Ptr<Void>>) -> Option<Ptr<Void>> {
         let Some(a) = action else { return None }
         let uri = g::text(unsafe { g::webkit_uri_request_get_uri(g::webkit_navigation_action_get_request(a)) })
-        emit(Event::NewWindow { page: id_of(data), uri: uri })
+        emit(Event::NewWindow { page: id_of(data), uri })
         None
     }
 
@@ -325,7 +322,7 @@ mod linux {
         }
         let id = fresh()
         unsafe { PERMISSIONS[id] = g::g_object_ref(r) }
-        emit(Event::Permission { page: id_of(data), request: id, kind: kind })
+        emit(Event::Permission { page: id_of(data), request: id, kind })
         1
     }
 
@@ -340,7 +337,7 @@ mod linux {
             g::connect_plain(d, c("finished"), download_finished, data, None, 0)
             g::connect_pointer(d, c("failed"), download_failed, data, None, 0)
         }
-        emit(Event::DownloadStarted { page: page, download: id, uri: uri })
+        emit(Event::DownloadStarted { page, download: id, uri })
     }
 
     fn decide_destination(download: Ptr<Void>, suggested: Option<Ptr<Void>>, data: Option<Ptr<Void>>) -> i32 {
@@ -366,7 +363,7 @@ mod linux {
             let _ = unsafe { FAILED_DOWNLOADS }.remove(id)
             return
         }
-        emit(Event::DownloadFinished { download: id, path: file, bytes: bytes })
+        emit(Event::DownloadFinished { download: id, path: file, bytes })
     }
 
     fn download_failed(_download: Ptr<Void>, error: Option<Ptr<Void>>, data: Option<Ptr<Void>>) {
@@ -391,7 +388,7 @@ mod linux {
             }
             None => Err(g::message(error, "the script failed"))
         }
-        emit(Event::Script { page: page, request: request, result: answer })
+        emit(Event::Script { page, request, result: answer })
     }
 
     // ---- frames ----
@@ -418,7 +415,7 @@ mod linux {
         let Some(pixbuf) = unsafe { g::gtk_offscreen_window_get_pixbuf(n.window) } else { return 0 }
         let frame = frame_of(pixbuf, n.scale)
         unsafe { g::g_object_unref(pixbuf) }
-        emit(Event::Painted { page: id, frame: frame })
+        emit(Event::Painted { page: id, frame })
         0
     }
 
@@ -429,7 +426,7 @@ mod linux {
         let channels = unsafe { g::gdk_pixbuf_get_n_channels(pixbuf) } as i64
         let source = unsafe { ffi::View::new(g::gdk_pixbuf_get_pixels(pixbuf), stride * (h - 1) + w * channels) }.to_vec()
         if channels == 4 && stride == w * 4 {
-            return Frame { width: w, height: h, scale: scale, rgba: source }
+            return Frame { width: w, height: h, scale, rgba: source }
         }
         let mut rgba = Vec::with_capacity(w * h * 4)
         for y in 0..h {
@@ -442,7 +439,7 @@ mod linux {
                 rgba.push(if channels == 4 { source[at + 3] } else { 255u8 })
             }
         }
-        Frame { width: w, height: h, scale: scale, rgba: rgba }
+        Frame { width: w, height: h, scale, rgba }
     }
 
     // ---- input ----
@@ -498,7 +495,7 @@ mod linux {
                 let number = button_number(button)
                 for kind in if clicks == 2 { #[BUTTON_PRESS, DOUBLE_PRESS] } else { #[BUTTON_PRESS] } {
                     let e = unsafe { g::gdk_event_new(kind) }
-                    unsafe { ffi::write(e.cast::<g::ButtonEvent>(), g::ButtonEvent { kind: kind, window: g::g_object_ref(window), send_event: 1, time: now(), x: x as f64, y: y as f64, axes: none, state: state_of(mods, n.buttons), button: number, device: pointer.unwrap_or(none), x_root: x as f64, y_root: y as f64 }) }
+                    unsafe { ffi::write(e.cast::<g::ButtonEvent>(), g::ButtonEvent { kind, window: g::g_object_ref(window), send_event: 1, time: now(), x: x as f64, y: y as f64, axes: none, state: state_of(mods, n.buttons), button: number, device: pointer.unwrap_or(none), x_root: x as f64, y_root: y as f64 }) }
                     deliver(n.view, e, pointer)
                 }
                 let mut next = n
@@ -561,7 +558,7 @@ mod linux {
         if value == 0 { return }
         let e = unsafe { g::gdk_event_new(kind) }
         let bytes = c(text)
-        unsafe { ffi::write(e.cast::<g::KeyEvent>(), g::KeyEvent { kind: kind, window: g::g_object_ref(window), send_event: 1, time: now(), state: state, keyval: value, length: text.byte_len() as% i32, string: g::g_strdup(bytes), hardware_keycode: keycode(value), group: 0, is_modifier: 0 }) }
+        unsafe { ffi::write(e.cast::<g::KeyEvent>(), g::KeyEvent { kind, window: g::g_object_ref(window), send_event: 1, time: now(), state, keyval: value, length: text.byte_len() as% i32, string: g::g_strdup(bytes), hardware_keycode: keycode(value), group: 0, is_modifier: 0 }) }
         deliver(widget, e, keyboard)
     }
 

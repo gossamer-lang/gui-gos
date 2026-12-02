@@ -1,11 +1,13 @@
 // Release-native acceptance fixtures. Timers delimit idle observation; no
 // input, blinking caret, animation or accessibility bus runs in that window.
-use std::{env, errors, time}
-use std::sync::Shared
-use gui
-use gui::{Effect, UiMsg, Widget}
-use gui::widgets::collections::{Collection, Column, Row}
-use windowing::{Key, Mods}
+use {
+    std::{env, errors, time}
+    std::sync::MutexCell
+    gui
+    gui::{Effect, UiMsg, Widget}
+    gui::widgets::collections::{Collection, Column, Row}
+    windowing::{Key, Mods}
+}
 
 fn require(ok: bool, why: String) -> Result<(), errors::Error> {
     if ok { Ok(()) } else { Err(errors::new(why)) }
@@ -117,7 +119,7 @@ fn resize(samples: i64) -> Result<(), errors::Error> {
         let height = 480 + (i % 2) * 48
         let begin = time::monotonic_nanos()
         s.resize_window(0, width, height)?
-        s.inject(windowing::Event::PixelSizeChanged { window: s.window_id(0), width: width, height: height })?
+        s.inject(windowing::Event::PixelSizeChanged { window: s.window_id(0), width, height })?
         values.push(time::monotonic_nanos() - begin)
         require(s.window_pixel_size(0) == (width, height), "resize did not change surface size")?
     }
@@ -131,7 +133,7 @@ fn idle() -> Result<(), errors::Error> {
     gui::perform(Effect::StartTimer("drain", 0, false))
     s.flush()?
     require(s.step()?, "idle window closed during setup")?
-    let done = Shared::new(0)
+    let done = MutexCell::new(0)
     s.set_shell(|msg| { if let UiMsg::Timer(tag) = msg && tag == "finish" { let _ = done.update(|_| 1) }; () }, |_| Widget::Empty, |_| #[])
     let frames = s.window_frames(0)
     gui::perform(Effect::StartTimer("finish", 60_000, false))
