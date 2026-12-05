@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - Shells leave the launch id behind
+
+- Programs started in a terminal no longer inherit the application's startup id or activation token, so their windows open in front.
+- Builds on windowing-gos 0.4.6 and gui-engine-gos 0.8.1. Requires Gossamer 0.87.2.
+
 ## 0.6.0 - Gossamer 0.87.2
 
 - Terminal events add `Selected(bool)` and `Unfocused`.
