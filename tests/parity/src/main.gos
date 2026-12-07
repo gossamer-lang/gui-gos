@@ -95,7 +95,7 @@ fn main() -> Result<(), errors::Error> {
     let back = offsets::utf16_of_byte(text, ByteOffset(7))
     let pos = offsets::LineIndex::new(text).position(ByteOffset(10))
     let range = offsets::ByteRange::from_scalars(text, ScalarIndex(2), ScalarIndex(3))
-    println(f"offsets: {at} {back} {pos} {range}")
+    println(f"offsets: {at:?} {back:?} {pos:?} {range:?}")
     let failures = #[offsets::byte_of_utf16(text, Utf16Offset(3)), offsets::check_grapheme(text, ByteOffset(1)), offsets::check_byte(text, ByteOffset(4))]
     for f in failures {
         match f {

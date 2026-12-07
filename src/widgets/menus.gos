@@ -206,7 +206,7 @@ fn item_shortcut(it: MenuItem, registry: Vec<Command>) -> String {
 fn visible(items: Vec<MenuItem>, registry: Vec<Command>) -> Vec<MenuItem> {
     items.filter(|it| match it {
         MenuItem::Action { command: cmd, .. } | MenuItem::Radio { command: cmd, .. } => {
-            match command(registry, *cmd) {
+            match command(registry, cmd) {
                 Some(c) => c.visible
                 None => true
             }

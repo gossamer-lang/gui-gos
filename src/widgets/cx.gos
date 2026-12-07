@@ -92,7 +92,7 @@ impl Event {
                 Event::PointerUp { x, y, .. } |
                 Event::PointerMove { x, y, .. } |
                 Event::Scroll { x, y, .. } |
-                Event::Drop { x, y, .. } => Some((*x, *y))
+                Event::Drop { x, y, .. } => Some((x, y))
             _ => None
         }
     }

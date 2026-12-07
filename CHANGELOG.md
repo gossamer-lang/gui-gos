@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.6.2 - Updating syntax for Gossamer 0.90.0
+
 ## 0.6.1 - Shells leave the launch id behind
 
 - Programs started in a terminal no longer inherit the application's startup id or activation token, so their windows open in front.

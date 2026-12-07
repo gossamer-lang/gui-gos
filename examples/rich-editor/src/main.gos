@@ -168,7 +168,7 @@ fn main() -> Result<(), errors::Error>{
     s.press(windowing::Key::Return, windowing::Mods::default())?
     let right = document.info()?.selection.caret.block
     let split = document.block(right)?.text
-    require(right != block && split.is_empty(), f"Enter did not split block={block} right={right} text={split} root={document.outline(0,10)}")?
+    require(right != block && split.is_empty(), f"Enter did not split block={block} right={right} text={split} root={document.outline(0,10):?}")?
     s.type_text("New paragraph")?
     require(document.block(right)?.text == "New paragraph", "Typing after split used the wrong block")?
     s.click("list")?

@@ -116,14 +116,14 @@ pub fn toast_layer(toasts: Vec<Toast>) -> Widget {
 impl Feedback {
     pub fn id(&self) -> String {
         match self {
-            Feedback::Progress { id, .. } | Feedback::Spinner { id, .. } | Feedback::Message { id, .. } => *id
+            Feedback::Progress { id, .. } | Feedback::Spinner { id, .. } | Feedback::Message { id, .. } => id
             _ => String::new()
         }
     }
 
     pub fn focusable(&self) -> bool {
         match self {
-            Feedback::Message { actions, dismissible, .. } => !actions.is_empty() || *dismissible
+            Feedback::Message { actions, dismissible, .. } => !actions.is_empty() || dismissible
             _ => false
         }
     }

@@ -227,7 +227,7 @@ impl DialogRequest {
                 DialogRequest::Preferences { id, .. } |
                 DialogRequest::Wizard { id, .. } |
                 DialogRequest::Form { id, .. } |
-                DialogRequest::About { id, .. } => *id
+                DialogRequest::About { id, .. } => id
         }
     }
 
@@ -244,7 +244,7 @@ impl DialogRequest {
                 DialogRequest::File { title, .. } |
                 DialogRequest::Preferences { title, .. } |
                 DialogRequest::Wizard { title, .. } |
-                DialogRequest::Form { title, .. } => *title
+                DialogRequest::Form { title, .. } => title
             DialogRequest::About { name, .. } => crate::localization::message("about", "About {name}", 1, { "name": name })
         }
     }

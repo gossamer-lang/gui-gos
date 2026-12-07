@@ -104,7 +104,7 @@ impl Tone {
             Tone::Field => theme.field
             Tone::Background => theme.background
             Tone::Selection => theme.selection
-            Tone::Custom(c) => *c
+            Tone::Custom(c) => c
         }
     }
 }
@@ -1081,7 +1081,7 @@ impl Widget {
     /// content is not already part of the widget's own node.
     pub fn popup_semantics(&self, popup: PopupRequest, st: StateStore, registry: Vec<crate::commands::Command>) -> Option<AccessNode> {
         match self {
-            Widget::MenuBar(b) => Some(menus::panel_semantics(menus::bar_menu_items(*b, st), b.id, popup.level, st, registry))
+            Widget::MenuBar(b) => Some(menus::panel_semantics(menus::bar_menu_items(b, st), b.id, popup.level, st, registry))
             Widget::ContextMenu(m) => Some(menus::panel_semantics(m.items, m.id, popup.level, st, registry))
             Widget::Button(b) => if b.menu.is_empty() { None } else { Some(menus::panel_semantics(b.menu, b.id, popup.level, st, registry)) }
             _ => None
