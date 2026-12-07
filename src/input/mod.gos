@@ -355,11 +355,11 @@ mod tests {
 
     #[test]
     fn parse_and_label_round_trip() {
-        let s = Shortcut::parse("Primary+Shift+S").unwrap()
+        let s = Shortcut::parse("Primary+Shift+S").expect("the shortcut parses")
         assert_eq(Shortcut::parse(written(s)), Some(s))
         let label = if super::platform_is_macos() { "\u{21E7}\u{2318}S" } else { "Ctrl+Shift+S" }
         assert_eq(s.label(), label)
-        let chord = Shortcut::parse("Ctrl+K Ctrl+C").unwrap()
+        let chord = Shortcut::parse("Ctrl+K Ctrl+C").expect("the chord parses")
         assert(chord.is_chord())
         assert_eq(chord.strokes.len(), 2)
         assert(Shortcut::parse("Hyper+Q").is_none())
@@ -369,7 +369,7 @@ mod tests {
     #[test]
     fn the_equals_and_minus_keys_and_their_keypad_twins_name_themselves_apart() {
         for text in #["Primary+Shift+=", "Primary+Shift+-", "Primary+NumPlus", "Primary+NumMinus"] {
-            let s = Shortcut::parse(text).unwrap()
+            let s = Shortcut::parse(text).expect("every listed text parses")
             assert_eq(Shortcut::parse(written(s)), Some(s))
         }
         assert_eq(key_from_name("="), Some(windowing::Key::Char('=')))
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn chord_progress_reports_prefixes() {
-        let chord = Shortcut::parse("Ctrl+K Ctrl+C").unwrap()
+        let chord = Shortcut::parse("Ctrl+K Ctrl+C").expect("the chord parses")
         let mut m = Mods::default()
         m.ctrl = true
         let exact, prefix = chord.progress(#[(windowing::Key::K, m)])

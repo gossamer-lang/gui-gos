@@ -80,14 +80,14 @@ fn scroll(samples: i64) -> Result<(), errors::Error> {
     let mut s = gui::application("Table", "dev.gossamer.gui-perf-table", || 0, |m, _| m, |_| Widget::Collection(table)).size(640, 480).start()?
     defer s.shutdown()
     require(s.focus("table")?, "table did not take focus")?
-    let before = s.semantics(0).find("table").unwrap().children.map(|n| n.name)
+    let before = s.semantics(0).find("table").expect("table in semantics").children.map(|n| n.name)
     let mut values = #[]
     for _ in 0..samples {
         let begin = time::monotonic_nanos()
         s.press(Key::PageDown, Mods::default())?
         values.push(time::monotonic_nanos() - begin)
     }
-    let shown = s.semantics(0).find("table").unwrap().children
+    let shown = s.semantics(0).find("table").expect("table in semantics").children
     require(!shown.is_empty() && shown.len() < 32, "table did not bound visible rows")?
     require(shown.map(|n| n.name) != before, "table did not scroll")?
     report("scroll", values, 8_000_000, 16_700_000)
