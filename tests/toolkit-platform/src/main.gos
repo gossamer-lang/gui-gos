@@ -37,7 +37,7 @@ fn view(m: Model) -> Widget {
         Widget::date_field("date", m.date).accessible("Date")
         Widget::time_field("time", m.time).accessible("Time")
         Widget::duration_field("duration", m.duration).accessible("Duration")
-        Widget::Calendar(gui::Calendar::new("calendar", gui::Date::parse(m.date).unwrap()))
+        Widget::Calendar(gui::Calendar::new("calendar", gui::Date::parse(m.date).expect("the stored date parses")))
         m.color.view()
         Widget::row(#[Widget::button("pick-color", "Choose color"), Widget::button("pick-font", "Choose font"), Widget::button("pick-date", "Choose date")], 8)
         Widget::label(m.result)

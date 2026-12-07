@@ -723,7 +723,7 @@ mod tests {
     #[test]
     fn an_svg_document_draws_an_icon_of_the_size_asked() {
         let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#b05e24\"/></svg>"
-        let icon = super::AppIcon::from_svg(svg, 16).unwrap()
+        let icon = super::AppIcon::from_svg(svg, 16).expect("the svg document draws")
         assert_eq(icon.width, 16)
         assert_eq(icon.rgba.len(), 16 * 16 * 4)
         assert(super::AppIcon::from_svg("not svg", 16).is_err())

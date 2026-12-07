@@ -39,7 +39,7 @@ fn view(model: Model) -> Widget {
 }
 
 fn press(session: &mut gui::Session, key: Key) {
-    session.press(key, Mods::default()).unwrap()
+    session.press(key, Mods::default()).expect("the key press is accepted")
 }
 
 fn choice_model_journey() -> Result<(), errors::Error> {
