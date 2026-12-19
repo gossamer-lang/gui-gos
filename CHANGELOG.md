@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.6.2 - Updating syntax for Gossamer 0.90.0
+## 0.6.2 - Focus reports in terminals
+
+- Programs in a terminal widget that track focus, such as vim, learn the current focus as soon as they turn tracking on.
+- Requires Gossamer 0.93.5, windowing-gos 0.4.8 and gui-engine-gos 0.8.2.
 
 ## 0.6.1 - Shells leave the launch id behind
 

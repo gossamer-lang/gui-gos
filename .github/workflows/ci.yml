@@ -12,14 +12,14 @@ permissions:
 env:
   GOSSAMER_REPO: gossamer-lang/gossamer
   # The toolchain release CI installs: the one this library requires.
-  GOSSAMER_VERSION: v0.90.0
+  GOSSAMER_VERSION: v0.93.5
   WINDOWING_REPO: gossamer-lang/windowing-gos
   ENGINE_REPO: gossamer-lang/gui-engine-gos
   # The releases the manifests depend on. The Rust cores and windowing's own
   # native tests are checked out at the same tags; set these repository
   # variables together to check a newer compatibility set.
-  WINDOWING_REF: v0.4.6
-  ENGINE_REF: v0.8.1
+  WINDOWING_REF: v0.4.8
+  ENGINE_REF: v0.8.2
   RUSTUP_TOOLCHAIN: 1.95.0
   # Every job that needs no real display draws into SDL's offscreen driver.
   SDL_VIDEO_DRIVER: offscreen
@@ -44,15 +44,15 @@ jobs:
       matrix:
         group: [core, rust-windowing, rust-engine, gui-parity, wrap, journeys, visuals, examples-1, examples-2, examples-3, native, packages]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           path: gui-gos
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.WINDOWING_REPO }}
           path: windowing-gos
           ref: ${{ env.WINDOWING_REF }}
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.ENGINE_REPO }}
           path: gui-engine-gos
@@ -60,7 +60,7 @@ jobs:
       # The binding SDK of the installed release, taken by path the way a
       # source checkout of gos reports it, so the bindings' committed locks
       # resolve unchanged.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: startsWith(matrix.group, 'rust-')
         with:
           repository: ${{ env.GOSSAMER_REPO }}
@@ -133,15 +133,15 @@ jobs:
       - name: Keep committed line endings (Windows)
         if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           path: gui-gos
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.WINDOWING_REPO }}
           path: windowing-gos
           ref: ${{ env.WINDOWING_REF }}
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.ENGINE_REPO }}
           path: gui-engine-gos
@@ -276,15 +276,15 @@ jobs:
       matrix:
         driver: [x11, wayland]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           path: gui-gos
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.WINDOWING_REPO }}
           path: windowing-gos
           ref: ${{ env.WINDOWING_REF }}
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: ${{ env.ENGINE_REPO }}
           path: gui-engine-gos
