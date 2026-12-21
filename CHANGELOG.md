@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3 - Terminal selections in the scrollback
+
+- A terminal selection stays on its text while the view scrolls, a drag past an edge or with the wheel extends it into the scrollback, and Shift and a click move its end.
+- Select All in a terminal takes the whole scrollback, not just the rows on the screen.
+- `Terminal::select` takes rows off the view, so `reveal` selects a span taller than the screen whole.
+- `Terminal::zones` ends a zone after its last character, as documented.
+- Builds on windowing-gos 0.4.8 and gui-engine-gos 0.8.3. Requires Gossamer 0.93.5.
+
 ## 0.6.2 - Focus reports in terminals
 
 - Programs in a terminal widget that track focus, such as vim, learn the current focus as soon as they turn tracking on.

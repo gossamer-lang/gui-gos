@@ -1,6 +1,6 @@
 [project]
 id = "github.com/gossamer-lang/gui-gos"
-version = "0.6.2"
+version = "0.6.3"
 gossamer-version = "^v0.93.5"
 authors = ["Dan Pozmanter"]
 license = "Apache 2.0"
@@ -18,4 +18,4 @@ gif = ["gui_engine/gif"]
 
 [dependencies]
 "github.com/gossamer-lang/windowing-gos" = { git = "https://github.com/gossamer-lang/windowing-gos", tag = "v0.4.8" }
-"github.com/gossamer-lang/gui-engine-gos" = { git = "https://github.com/gossamer-lang/gui-engine-gos", tag = "v0.8.2", default-features = false }
+"github.com/gossamer-lang/gui-engine-gos" = { git = "https://github.com/gossamer-lang/gui-engine-gos", tag = "v0.8.3", default-features = false }

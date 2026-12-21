@@ -163,6 +163,8 @@ pub struct Snapshot {
     pub scrolled: i64
     /// Rows of history kept above the screen.
     pub history: i64
+    /// The selection in cells of the view: a row above it is negative, and
+    /// one below it `rows` or more.
     pub selection: Option<(Cell, Cell)>
     pub reserved_bytes: i64
     pub pid: i64
@@ -407,7 +409,8 @@ impl Terminal {
         }
     }
 
-    /// Selects from `anchor` to `caret`.
+    /// Selects from `anchor` to `caret`, cells of the view that may lie off
+    /// it: a negative row is in the history.
     pub fn select(&self, anchor: Cell, caret: Cell) -> Result<(), errors::Error> {
         done(call("select", self.id, json::encode((anchor, caret))?))
     }
